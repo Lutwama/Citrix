@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import * as fallback from "@/content/fallback";
+import { products as fallbackProducts } from "@/content/products";
 import { isSanityConfigured } from "@/sanity/env";
 import { sanityFetch } from "@/sanity/client";
 import * as q from "@/sanity/queries";
@@ -9,6 +10,7 @@ import type {
   Paged,
   Post,
   PostSummary,
+  Product,
   Project,
   ProjectSummary,
   Service,
@@ -65,6 +67,19 @@ export const getService = cache(async (slug: string): Promise<Service | null> =>
   if (!(await fromSanity("service"))) return fallback.services.find((s) => s.slug === slug) ?? null;
   return sanityFetch(q.serviceQuery, { slug }, ["service"]);
 });
+
+export const getProducts = cache(async (): Promise<Product[]> => {
+  if (!(await fromSanity("product"))) return fallbackProducts;
+  return sanityFetch(q.productsQuery, {}, ["product", "service"]);
+});
+
+export async function getProductsByService(service: string): Promise<Product[]> {
+  return (await getProducts()).filter((p) => p.service === service);
+}
+
+export async function getProduct(service: string, slug: string): Promise<Product | null> {
+  return (await getProducts()).find((p) => p.service === service && p.slug === slug) ?? null;
+}
 
 export async function getProjects({
   service = "",

@@ -11,8 +11,7 @@ import { Section, SectionHeading } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/reveal";
 import { clients } from "@/content/clients";
 import { services as fallbackServices } from "@/content/fallback";
-import { getProductsByService } from "@/content/products";
-import { getProject, getProjects, getServices, getSettings, getTestimonials } from "@/lib/data";
+import { getProductsByService, getProject, getProjects, getServices, getSettings, getTestimonials } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -52,15 +51,15 @@ const INDUSTRIES = [
 ];
 
 export default async function PortfolioPage() {
-  const [initial, services, settings, testimonials] = await Promise.all([
+  const [initial, services, settings, testimonials, fabrication] = await Promise.all([
     getProjects(),
     getServices(),
     getSettings(),
     getTestimonials(),
+    getProductsByService("fabrication"),
   ]);
   const filters = services.map((s) => ({ label: s.title, value: s.slug }));
   const featured = initial.items[0] ? await getProject(initial.items[0].slug) : null;
-  const fabrication = getProductsByService("fabrication");
 
   return (
     <>

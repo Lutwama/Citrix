@@ -1,5 +1,9 @@
+import { BulbOutlineIcon } from "@sanity/icons/BulbOutline";
+import { CheckmarkCircleIcon } from "@sanity/icons/CheckmarkCircle";
 import { DocumentTextIcon } from "@sanity/icons/DocumentText";
+import { ImageIcon } from "@sanity/icons/Image";
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { artField, artKinds } from "./art";
 
 export const post = defineType({
   name: "post",
@@ -19,6 +23,7 @@ export const post = defineType({
       options: { hotspot: true },
       fields: [defineField({ name: "alt", type: "string" })],
     }),
+    artField("Shown instead of the cover when there's no photo"),
     defineField({
       name: "body",
       type: "array",
@@ -29,7 +34,55 @@ export const post = defineType({
           options: { hotspot: true },
           fields: [defineField({ name: "alt", type: "string" })],
         }),
+        defineArrayMember({
+          name: "checklist",
+          type: "object",
+          icon: CheckmarkCircleIcon,
+          fields: [
+            defineField({ name: "title", type: "string" }),
+            defineField({ name: "items", type: "array", of: [defineArrayMember({ type: "string" })] }),
+          ],
+          preview: {
+            select: { title: "title" },
+            prepare: ({ title }) => ({ title: title || "Checklist", subtitle: "Checklist" }),
+          },
+        }),
+        defineArrayMember({
+          name: "tip",
+          type: "object",
+          icon: BulbOutlineIcon,
+          fields: [
+            defineField({ name: "title", type: "string" }),
+            defineField({ name: "text", type: "text", rows: 3, validation: (r) => r.required() }),
+          ],
+          preview: {
+            select: { title: "title", text: "text" },
+            prepare: ({ title, text }) => ({ title: title || text, subtitle: "Tip" }),
+          },
+        }),
+        defineArrayMember({
+          name: "figure",
+          title: "Illustration",
+          type: "object",
+          icon: ImageIcon,
+          fields: [
+            defineField({ name: "art", type: "string", options: { list: artKinds }, validation: (r) => r.required() }),
+            defineField({ name: "caption", type: "string" }),
+          ],
+          preview: {
+            select: { title: "caption", art: "art" },
+            prepare: ({ title, art }) => ({ title: title || art, subtitle: "Illustration" }),
+          },
+        }),
       ],
+    }),
+    defineField({
+      name: "products",
+      title: "Related products",
+      description: "Promoted at the end of the article",
+      type: "array",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "product" }] })],
+      validation: (r) => r.max(3),
     }),
     defineField({ name: "seo", type: "seo" }),
   ],

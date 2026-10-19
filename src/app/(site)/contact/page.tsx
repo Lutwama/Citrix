@@ -5,7 +5,7 @@ import { FaWhatsapp } from "react-icons/fa6";
 import { QuoteForm } from "@/components/forms/quote-form";
 import { PageHero } from "@/components/sections/misc-sections";
 import { Section } from "@/components/ui/primitives";
-import { getServices, getSettings } from "@/lib/data";
+import { getProducts, getServices, getSettings } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 import { DEFAULT_WA_MESSAGE, telLink, whatsappLink } from "@/lib/whatsapp";
 
@@ -17,7 +17,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function ContactPage() {
-  const [settings, services] = await Promise.all([getSettings(), getServices()]);
+  const [settings, services, products] = await Promise.all([getSettings(), getServices(), getProducts()]);
 
   const contacts = [
     {
@@ -57,7 +57,11 @@ export default async function ContactPage() {
               Three quick steps. No obligation.
             </Text>
             <Suspense>
-              <QuoteForm services={services} whatsapp={settings.whatsapp} />
+              <QuoteForm
+                services={services}
+                products={products.map(({ service, slug, title }) => ({ service, slug, title }))}
+                whatsapp={settings.whatsapp}
+              />
             </Suspense>
           </Box>
 

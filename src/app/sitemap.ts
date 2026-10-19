@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
-import { products } from "@/content/products";
-import { getAllSlugs } from "@/lib/data";
+import { getAllSlugs, getProducts } from "@/lib/data";
 import { siteUrl } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { services, projects, posts } = await getAllSlugs();
+  const [{ services, projects, posts }, products] = await Promise.all([getAllSlugs(), getProducts()]);
   const now = new Date();
   const url = (path: string, priority: number) => ({ url: `${siteUrl}${path}`, lastModified: now, priority });
 

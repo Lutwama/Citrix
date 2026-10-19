@@ -1,4 +1,6 @@
 // Product catalogue shown on each service page and at /services/<service>/<product>.
+// Once products are published in Sanity (/studio → Product) the site reads them
+// from there instead, so edit prices in the Studio; read them via src/lib/data.ts.
 //
 // EDITING PRICES
 // - `priceFrom` is the starting price in UGX, as a plain number: 50000, not "50,000".
@@ -1002,14 +1004,6 @@ export const products: Product[] = [
     ],
   },
 ];
-
-export function getProductsByService(service: string) {
-  return products.filter((p) => p.service === service);
-}
-
-export function getProduct(service: string, slug: string) {
-  return products.find((p) => p.service === service && p.slug === slug) ?? null;
-}
 
 export function formatPrice(product: Pick<Product, "priceFrom">) {
   return product.priceFrom == null ? null : `UGX ${product.priceFrom.toLocaleString("en-US")}`;

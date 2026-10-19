@@ -4,15 +4,19 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa6";
-import { ArticleContent, ShareLinks, TableOfContents } from "@/components/blog/article-content";
+import {
+  ArticleBody,
+  ArticleContent,
+  bodyHeadings,
+  ShareLinks,
+  TableOfContents,
+} from "@/components/blog/article-content";
 import { formatDate, PostCard } from "@/components/blog/post-card";
-import { RichText } from "@/components/blog/rich-text";
 import { ProductGrid } from "@/components/products/product-card";
 import { CtaBand } from "@/components/sections/misc-sections";
 import { Media } from "@/components/ui/media";
 import { Section, SectionHeading } from "@/components/ui/primitives";
-import { products as catalogue } from "@/content/products";
-import { getAllSlugs, getPost, getPosts, getSettings } from "@/lib/data";
+import { getAllSlugs, getPost, getPosts, getProducts, getSettings } from "@/lib/data";
 import { breadcrumbJsonLd, JsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -42,9 +46,10 @@ export default async function PostPage({ params }: Props) {
   const [post, settings] = await Promise.all([getPost(slug), getSettings()]);
   if (!post) notFound();
 
-  const [sameCategory, latest] = await Promise.all([
+  const [sameCategory, latest, catalogue] = await Promise.all([
     post.category ? getPosts({ category: post.category.slug, limit: 4 }) : Promise.resolve({ items: [] }),
     getPosts({ limit: 4 }),
+    getProducts(),
   ]);
   const related = [...sameCategory.items, ...latest.items]
     .filter((p, i, all) => p.slug !== slug && all.findIndex((x) => x.slug === p.slug) === i)
@@ -55,6 +60,7 @@ export default async function PostPage({ params }: Props) {
     .slice(0, 3);
   const url = `${siteUrl}/blog/${slug}`;
   const blocks = post.content ?? [];
+  const headings = post.body?.length ? bodyHeadings(post.body) : blocks;
 
   return (
     <>
@@ -137,16 +143,14 @@ export default async function PostPage({ params }: Props) {
           <Grid templateColumns={{ base: "1fr", lg: "220px 1fr" }} gap={{ base: 10, lg: 16 }} alignItems="start">
             <Stack gap={8} position={{ lg: "sticky" }} top={{ lg: 28 }} order={{ base: 2, lg: 1 }}>
               <Box display={{ base: "none", lg: "block" }}>
-                <TableOfContents blocks={blocks} />
+                <TableOfContents blocks={headings} />
               </Box>
               <ShareLinks url={url} title={post.title} />
             </Stack>
 
             <Box maxW="3xl" order={{ base: 1, lg: 2 }}>
               {post.body?.length ? (
-                <Box color="ink">
-                  <RichText value={post.body} />
-                </Box>
+                <ArticleBody value={post.body} label={settings.name} />
               ) : blocks.length ? (
                 <ArticleContent blocks={blocks} label={settings.name} />
               ) : (

@@ -107,7 +107,7 @@ export type Project = ProjectSummary & {
   solution?: string;
   result?: string;
   deliverables: string[];
-  products: string[]; // product slugs from src/content/products.ts
+  products: string[]; // product slugs
   testimonial?: { quote: string; name: string; role?: string } | null;
   gallery: NonNullable<SanityImage>[];
   galleryArt?: ProjectArtKind[];

@@ -23,8 +23,7 @@ import { CtaBand } from "@/components/sections/misc-sections";
 import { Media } from "@/components/ui/media";
 import { Section, SectionHeading } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/reveal";
-import { products as catalogue } from "@/content/products";
-import { getAllSlugs, getProject, getProjects, getSettings } from "@/lib/data";
+import { getAllSlugs, getProducts, getProject, getProjects, getSettings } from "@/lib/data";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -51,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const [project, settings] = await Promise.all([getProject(slug), getSettings()]);
+  const [project, settings, catalogue] = await Promise.all([getProject(slug), getSettings(), getProducts()]);
   if (!project) notFound();
 
   const primaryService = project.services[0]?.slug ?? "";

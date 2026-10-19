@@ -36,8 +36,18 @@ export const serviceQuery = groq`*[_type == "service" && slug.current == $slug][
   ${seo}
 }`;
 
+// Products sit under their service: /services/<service>/<slug>.
+export const productsQuery = groq`*[_type == "product" && defined(service->slug.current)] | order(service->order asc, order asc, title asc){
+  "slug": slug.current, "service": service->slug.current, title, summary, description,
+  "priceFrom": coalesce(priceFrom, null), priceUnit, turnaround, minOrder,
+  "includes": coalesce(includes, []),
+  "options": coalesce(options[]{ label, "values": coalesce(values, []) }, []),
+  "idealFor": coalesce(idealFor, []),
+  "faqs": coalesce(faqs[]{ question, answer }, [])
+}`;
+
 const projectSummary = groq`
-  _id, title, "slug": slug.current, client, year, industry,
+  _id, title, "slug": slug.current, client, year, industry, art, sample,
   "cover": ${image("cover")},
   "services": coalesce(services[]->{ title, "slug": slug.current }, [])`;
 
@@ -53,7 +63,8 @@ export const featuredProjectsQuery = groq`*[_type == "project"] | order(featured
 export const projectQuery = groq`*[_type == "project" && slug.current == $slug][0]{
   ${projectSummary}, excerpt, location, duration, challenge, solution, result,
   "deliverables": coalesce(deliverables, []),
-  "products": coalesce(products, []),
+  "products": coalesce(products[]->slug.current, []),
+  "galleryArt": coalesce(galleryArt, []),
   "testimonial": select(defined(testimonial.quote) => testimonial{ quote, name, role }, null),
   "gallery": coalesce(gallery[]{
     "url": asset->url, alt,
@@ -67,7 +78,7 @@ export const projectQuery = groq`*[_type == "project" && slug.current == $slug][
 export const projectsByServiceQuery = groq`*[_type == "project" && $service in services[]->slug.current] | order(year desc)[0...3]{ ${projectSummary} }`;
 
 const postSummary = groq`
-  _id, title, "slug": slug.current, excerpt, publishedAt,
+  _id, title, "slug": slug.current, excerpt, publishedAt, art,
   "cover": ${image("cover")},
   "category": category->{ title, "slug": slug.current },
   "author": author->{ name },
@@ -92,6 +103,7 @@ export const postQuery = groq`*[_type == "post" && slug.current == $slug][0]{
       "height": asset->metadata.dimensions.height
     }
   },
+  "products": coalesce(products[]->slug.current, []),
   ${seo}
 }`;
 

@@ -4,6 +4,36 @@ import Image from "next/image";
 
 type ImageValue = { url?: string; alt?: string; width?: number; height?: number };
 
+// Shared with ArticleBody in ./article-content.tsx.
+export const linkMark: NonNullable<PortableTextComponents["marks"]>["link"] = ({ children, value }) => {
+  const href: string = value?.href ?? "#";
+  const external = href.startsWith("http");
+  return (
+    <Link
+      href={href}
+      color="heading"
+      textDecoration="underline"
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
+      {children}
+    </Link>
+  );
+};
+
+// Body images are resolved to { url, alt, width, height } in the GROQ query.
+export const imageType = ({ value }: { value: ImageValue }) =>
+  value?.url ? (
+    <Box my={8} rounded="card" overflow="hidden">
+      <Image
+        src={`${value.url}?auto=format&w=1400`}
+        alt={value.alt ?? ""}
+        width={value.width ?? 1400}
+        height={value.height ?? 800}
+        style={{ width: "100%", height: "auto" }}
+      />
+    </Box>
+  ) : null;
+
 const components: PortableTextComponents = {
   block: {
     normal: ({ children }) => (
@@ -49,37 +79,8 @@ const components: PortableTextComponents = {
     ),
   },
   listItem: ({ children }) => <List.Item>{children}</List.Item>,
-  marks: {
-    link: ({ children, value }) => {
-      const href: string = value?.href ?? "#";
-      const external = href.startsWith("http");
-      return (
-        <Link
-          href={href}
-          color="heading"
-          textDecoration="underline"
-          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        >
-          {children}
-        </Link>
-      );
-    },
-  },
-  types: {
-    // Body images are resolved to { url, alt, width, height } in the GROQ query.
-    image: ({ value }: { value: ImageValue }) =>
-      value?.url ? (
-        <Box my={8} rounded="card" overflow="hidden">
-          <Image
-            src={`${value.url}?auto=format&w=1400`}
-            alt={value.alt ?? ""}
-            width={value.width ?? 1400}
-            height={value.height ?? 800}
-            style={{ width: "100%", height: "auto" }}
-          />
-        </Box>
-      ) : null,
-  },
+  marks: { link: linkMark },
+  types: { image: imageType },
 };
 
 export function RichText({ value }: { value: unknown[] }) {

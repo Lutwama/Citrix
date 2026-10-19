@@ -24,9 +24,8 @@ import { useState } from "react";
 import type { z } from "zod";
 import { FaWhatsapp } from "react-icons/fa6";
 import { ServiceIcon } from "@/components/ui/service-icon";
-import { products } from "@/content/products";
 import { BUDGETS, QUOTE_STEPS, quoteFields, TIMELINES, type QuoteInput } from "@/lib/quote-schema";
-import type { ServiceSummary } from "@/lib/types";
+import type { Product, ServiceSummary } from "@/lib/types";
 import { whatsappLink } from "@/lib/whatsapp";
 
 function errorText(field: AnyFieldApi) {
@@ -44,7 +43,15 @@ function zodCheck(schema: z.ZodType) {
   };
 }
 
-export function QuoteForm({ services, whatsapp }: { services: ServiceSummary[]; whatsapp: string }) {
+export function QuoteForm({
+  services,
+  products,
+  whatsapp,
+}: {
+  services: ServiceSummary[];
+  products: Pick<Product, "service" | "slug" | "title">[];
+  whatsapp: string;
+}) {
   const [preselected] = useQueryState("service", parseAsString.withDefault(""));
   const [productSlug] = useQueryState("product", parseAsString.withDefault(""));
   const product = products.find((p) => p.service === preselected && p.slug === productSlug);

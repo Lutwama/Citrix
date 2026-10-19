@@ -7,13 +7,12 @@ import { FaWhatsapp } from "react-icons/fa6";
 import { RichText } from "@/components/blog/rich-text";
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { ProductGrid } from "@/components/products/product-card";
-import { getProductsByService } from "@/content/products";
 import { CtaBand, PageHero, ProcessSteps } from "@/components/sections/misc-sections";
 import { FaqList } from "@/components/ui/faq-list";
 import { Section, SectionHeading } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/reveal";
 import { ServiceIcon } from "@/components/ui/service-icon";
-import { getAllSlugs, getProjectsByService, getService, getSettings } from "@/lib/data";
+import { getAllSlugs, getProductsByService, getProjectsByService, getService, getSettings } from "@/lib/data";
 import { breadcrumbJsonLd, JsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -38,13 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
-  const [service, settings, projects] = await Promise.all([
+  const [service, settings, projects, products] = await Promise.all([
     getService(slug),
     getSettings(),
     getProjectsByService(slug),
+    getProductsByService(slug),
   ]);
   if (!service) notFound();
-  const products = getProductsByService(slug);
 
   return (
     <>

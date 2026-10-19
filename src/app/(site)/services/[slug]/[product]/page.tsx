@@ -8,20 +8,19 @@ import { PriceTag, ProductGrid } from "@/components/products/product-card";
 import { CtaBand, PageHero } from "@/components/sections/misc-sections";
 import { FaqList } from "@/components/ui/faq-list";
 import { Section, SectionHeading } from "@/components/ui/primitives";
-import { getProduct, getProductsByService, products } from "@/content/products";
-import { getService, getSettings } from "@/lib/data";
+import { getProduct, getProducts, getProductsByService, getService, getSettings } from "@/lib/data";
 import { breadcrumbJsonLd, JsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 import { whatsappLink } from "@/lib/whatsapp";
 
 type Props = { params: Promise<{ slug: string; product: string }> };
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.service, product: p.slug }));
+export async function generateStaticParams() {
+  return (await getProducts()).map((p) => ({ slug: p.service, product: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, product: productSlug } = await params;
-  const product = getProduct(slug, productSlug);
+  const product = await getProduct(slug, productSlug);
   if (!product) return {};
   return pageMetadata({
     title: `${product.title} in Kampala`,
@@ -32,14 +31,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug, product: productSlug } = await params;
-  const product = getProduct(slug, productSlug);
-  const [service, settings] = await Promise.all([getService(slug), getSettings()]);
+  const [product, service, settings, siblings] = await Promise.all([
+    getProduct(slug, productSlug),
+    getService(slug),
+    getSettings(),
+    getProductsByService(slug),
+  ]);
   if (!product || !service) notFound();
 
   const path = `/services/${slug}/${productSlug}`;
-  const related = getProductsByService(slug)
-    .filter((p) => p.slug !== product.slug)
-    .slice(0, 3);
+  const related = siblings.filter((p) => p.slug !== product.slug).slice(0, 3);
   const waMessage = `Hello Citrix! I'd like a quote for ${product.title}.`;
 
   return (

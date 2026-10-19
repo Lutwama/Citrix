@@ -1,5 +1,6 @@
 import { ImagesIcon } from "@sanity/icons/Images";
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { artField, artKinds } from "./art";
 
 export const project = defineType({
   name: "project",
@@ -16,6 +17,12 @@ export const project = defineType({
     defineField({ name: "duration", type: "string", description: "e.g. 3 weeks" }),
     defineField({ name: "featured", type: "boolean", initialValue: false }),
     defineField({
+      name: "sample",
+      description: 'Placeholder project, labelled "Sample" on the site. Replace with a real project.',
+      type: "boolean",
+      initialValue: false,
+    }),
+    defineField({
       name: "services",
       type: "array",
       of: [defineArrayMember({ type: "reference", to: [{ type: "service" }] })],
@@ -25,19 +32,27 @@ export const project = defineType({
       type: "image",
       options: { hotspot: true },
       fields: [defineField({ name: "alt", type: "string" })],
-      validation: (r) => r.required(),
+      validation: (r) =>
+        r.custom((cover, ctx) =>
+          cover || (ctx.document as { art?: string })?.art ? true : "Add a cover photo or pick an illustration",
+        ),
     }),
+    artField("Shown instead of the cover when there's no photo"),
     defineField({ name: "excerpt", type: "text", rows: 2 }),
     defineField({ name: "challenge", type: "text", rows: 4 }),
     defineField({ name: "solution", type: "text", rows: 4 }),
     defineField({ name: "result", type: "text", rows: 4 }),
-    defineField({ name: "deliverables", type: "array", of: [defineArrayMember({ type: "string" })], options: { layout: "tags" } }),
+    defineField({
+      name: "deliverables",
+      type: "array",
+      of: [defineArrayMember({ type: "string" })],
+      options: { layout: "tags" },
+    }),
     defineField({
       name: "products",
       type: "array",
-      description: "Product slugs from the product catalogue, e.g. business-cards, pull-up-banners",
-      of: [defineArrayMember({ type: "string" })],
-      options: { layout: "tags" },
+      title: "Products used",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "product" }] })],
     }),
     defineField({
       name: "testimonial",
@@ -59,6 +74,13 @@ export const project = defineType({
         }),
       ],
       options: { layout: "grid" },
+    }),
+    defineField({
+      name: "galleryArt",
+      title: "Gallery illustrations",
+      description: "Shown instead of the gallery when there are no photos",
+      type: "array",
+      of: [defineArrayMember({ type: "string", options: { list: artKinds } })],
     }),
     defineField({ name: "seo", type: "seo" }),
   ],
