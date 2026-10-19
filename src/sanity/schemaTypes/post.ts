@@ -79,10 +79,9 @@ export const post = defineType({
     defineField({
       name: "products",
       title: "Related products",
-      description: "Promoted at the end of the article",
+      description: "The first three are promoted at the end of the article",
       type: "array",
       of: [defineArrayMember({ type: "reference", to: [{ type: "product" }] })],
-      validation: (r) => r.max(3),
     }),
     defineField({ name: "seo", type: "seo" }),
   ],

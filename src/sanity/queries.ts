@@ -107,7 +107,7 @@ export const postQuery = groq`*[_type == "post" && slug.current == $slug][0]{
   ${seo}
 }`;
 
-export const categoriesQuery = groq`*[_type == "category"] | order(title asc){ title, "slug": slug.current }`;
+export const categoriesQuery = groq`*[_type == "category"] | order(order asc, title asc){ title, "slug": slug.current }`;
 
 export const testimonialsQuery = groq`*[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role, company }`;
 

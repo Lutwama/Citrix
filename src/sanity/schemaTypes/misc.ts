@@ -22,7 +22,9 @@ export const category = defineType({
   fields: [
     defineField({ name: "title", type: "string", validation: (r) => r.required() }),
     defineField({ name: "slug", type: "slug", options: { source: "title" }, validation: (r) => r.required() }),
+    defineField({ name: "order", type: "number", description: "Position in the Insights filter" }),
   ],
+  orderings: [{ title: "Display order", name: "order", by: [{ field: "order", direction: "asc" }] }],
 });
 
 export const author = defineType({

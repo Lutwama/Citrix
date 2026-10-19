@@ -135,7 +135,13 @@ async function main() {
       products: refs(p.products.map((s) => id("product", s))),
       ...(p.testimonial ? { testimonial: p.testimonial } : {}),
     })),
-    ...categories.map((c) => ({ _id: id("category", c.slug), _type: "category", title: c.title, slug: slug(c.slug) })),
+    ...categories.map((c, i) => ({
+      _id: id("category", c.slug),
+      _type: "category",
+      title: c.title,
+      slug: slug(c.slug),
+      order: i + 1,
+    })),
     { _id: authorId, _type: "author", name: "Citrix Team" },
     ...posts.map((p) => ({
       _id: id("post", p.slug),
