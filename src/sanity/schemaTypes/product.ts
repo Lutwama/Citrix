@@ -20,6 +20,20 @@ export const product = defineType({
     defineField({ name: "summary", type: "text", rows: 2, validation: (r) => r.required() }),
     defineField({ name: "description", type: "text", rows: 4 }),
     defineField({
+      name: "images",
+      title: "Photos",
+      description: "Photos of this product in real jobs. The first one is shown on product cards; drag to reorder.",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "image",
+          options: { hotspot: true },
+          fields: [defineField({ name: "alt", title: "Description", type: "string" })],
+        }),
+      ],
+      options: { layout: "grid" },
+    }),
+    defineField({
       name: "priceFrom",
       title: "Starting price (UGX)",
       description: 'A plain number, e.g. 50000. Leave empty to show "Price on request".',
@@ -72,5 +86,5 @@ export const product = defineType({
     }),
   ],
   orderings: [{ title: "Display order", name: "order", by: [{ field: "order", direction: "asc" }] }],
-  preview: { select: { title: "title", subtitle: "service.title" } },
+  preview: { select: { title: "title", subtitle: "service.title", media: "images.0" } },
 });

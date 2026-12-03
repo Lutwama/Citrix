@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa6";
+import { Gallery } from "@/components/portfolio/gallery";
 import { PriceTag, ProductGrid } from "@/components/products/product-card";
 import { CtaBand, PageHero } from "@/components/sections/misc-sections";
 import { FaqList } from "@/components/ui/faq-list";
@@ -110,6 +111,15 @@ export default async function ProductPage({ params }: Props) {
                 {product.description}
               </Text>
             </Box>
+
+            {product.images?.length ? (
+              <Box>
+                <Heading as="h2" textStyle="h3" color="heading" mb={5}>
+                  Recent work
+                </Heading>
+                <Gallery images={product.images} title={product.title} />
+              </Box>
+            ) : null}
 
             <Box>
               <Heading as="h2" textStyle="h3" color="heading" mb={5}>

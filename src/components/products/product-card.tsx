@@ -1,6 +1,7 @@
 import { Box, Heading, LinkBox, LinkOverlay, SimpleGrid, Text } from "@chakra-ui/react";
 import { ArrowUpRight, Clock } from "lucide-react";
 import NextLink from "next/link";
+import { Media } from "@/components/ui/media";
 import { Reveal } from "@/components/ui/reveal";
 import { formatPrice } from "@/content/products";
 import type { Product } from "@/lib/types";
@@ -34,7 +35,7 @@ export function PriceTag({ product, dark = false }: { product: Product; dark?: b
   );
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, withMedia = false }: { product: Product; withMedia?: boolean }) {
   return (
     <LinkBox
       as="article"
@@ -54,6 +55,19 @@ export function ProductCard({ product }: { product: Product }) {
         borderColor: "brand.ice",
       }}
     >
+      {withMedia && (
+        <Media
+          image={product.images?.[0]}
+          alt={product.title}
+          seed={product.slug}
+          aspectRatio={4 / 3}
+          mx={-6}
+          mt={-6}
+          mb={5}
+          roundedTop="card"
+          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
+      )}
       <Heading as="h3" fontSize="xl" fontFamily="heading" fontWeight="700" color="heading" mb={2}>
         <LinkOverlay asChild>
           <NextLink href={`/services/${product.service}/${product.slug}`}>{product.title}</NextLink>
@@ -89,11 +103,13 @@ export function ProductCard({ product }: { product: Product }) {
 }
 
 export function ProductGrid({ products }: { products: Product[] }) {
+  // Once any product in the grid has a photo, every card gets a media area so the row lines up.
+  const withMedia = products.some((p) => p.images?.length);
   return (
     <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={6}>
       {products.map((p, i) => (
         <Reveal key={p.slug} delay={(i % 3) * 0.06} style={{ height: "100%" }}>
-          <ProductCard product={p} />
+          <ProductCard product={p} withMedia={withMedia} />
         </Reveal>
       ))}
     </SimpleGrid>

@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Obsidian
 .obsidian/
+
+# Client photos (uploaded to Sanity; see docs/photos.md)
+Pictures/

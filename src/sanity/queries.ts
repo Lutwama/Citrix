@@ -39,6 +39,12 @@ export const serviceQuery = groq`*[_type == "service" && slug.current == $slug][
 // Products sit under their service: /services/<service>/<slug>.
 export const productsQuery = groq`*[_type == "product" && defined(service->slug.current)] | order(service->order asc, order asc, title asc){
   "slug": slug.current, "service": service->slug.current, title, summary, description,
+  "images": coalesce(images[]{
+    "url": asset->url, alt,
+    "lqip": asset->metadata.lqip,
+    "width": asset->metadata.dimensions.width,
+    "height": asset->metadata.dimensions.height
+  }, []),
   "priceFrom": coalesce(priceFrom, null), priceUnit, turnaround, minOrder,
   "includes": coalesce(includes, []),
   "options": coalesce(options[]{ label, "values": coalesce(values, []) }, []),

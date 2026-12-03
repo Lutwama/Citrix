@@ -70,6 +70,7 @@ export type Product = {
   options: { label: string; values: string[] }[];
   idealFor: string[];
   faqs: Faq[];
+  images?: NonNullable<SanityImage>[]; // photos from Sanity; the first is the card photo
 };
 
 // Illustration drawn when a project has no photo; see src/components/portfolio/project-art.tsx.
