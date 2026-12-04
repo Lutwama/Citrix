@@ -29,7 +29,9 @@ Sanity webhook set up, changes show within a minute; without it, within an hour.
 6. Click **Publish**. Nothing shows on the site until you publish.
 
 For products it's the same: open the product and drop photos onto **Photos**.
-The first photo is the one on the product card.
+The first photo is the one on the product card. For an Insights article, open
+the *Blog post* and drop one photo onto **Cover**. Articles without a cover show
+a drawing instead.
 
 ## Option 2: a whole folder at once (for developers)
 
@@ -40,8 +42,10 @@ and be published in the Studio (find its slug there).
 pnpm photos project fuel-station-pylons "path/to/folder"
 pnpm photos project fuel-station-pylons photo1.jpg photo2.jpg --cover photo1.jpg
 pnpm photos product pylon-totem-signs "path/to/folder"
+pnpm photos post shop-signs-buyers-guide photo.jpg --alt "Illuminated 3D sign"
 ```
 
+- For an Insights article (`post`), give one photo: it replaces the cover.
 - Photos are added to the end of the gallery. Ones already there are skipped,
   so running it twice is safe.
 - A project without a cover gets the first photo, or the one given with `--cover`.

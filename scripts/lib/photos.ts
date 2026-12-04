@@ -1,6 +1,6 @@
 // Shared by scripts/photos.ts and one-off imports: uploads image files to
-// Sanity and attaches them to a portfolio project (cover + gallery) or a
-// product (photos).
+// Sanity and attaches them to a portfolio project (cover + gallery), a product
+// (photos) or an Insights article (cover).
 import fs from "node:fs";
 import path from "node:path";
 import { createClient, type SanityClient } from "next-sanity";
@@ -38,14 +38,16 @@ export function imageFiles(inputs: string[]): string[] {
   });
 }
 
-type Target = "project" | "product";
+type Target = "project" | "product" | "post";
+const GALLERY = { project: "gallery", product: "images", post: null } as const;
 type ImageRef = { _key?: string; asset?: { _ref: string } };
 
 /**
  * Uploads `files` and appends them to the document's gallery (project) or
  * photos (product). Photos already on the document are skipped, so running it
  * twice is harmless. A project without a cover gets the first photo as cover,
- * or `coverFile` when given.
+ * or `coverFile` when given. A post takes exactly one photo, which replaces its
+ * cover.
  */
 export async function addPhotos(
   client: SanityClient,
@@ -54,6 +56,7 @@ export async function addPhotos(
   files: string[],
   { coverFile, alt }: { coverFile?: string; alt?: string } = {},
 ) {
+  if (target === "post" && files.length !== 1) throw new Error("An article takes one cover photo.");
   const doc = await client.fetch<{
     _id: string;
     title: string;
@@ -63,7 +66,7 @@ export async function addPhotos(
   } | null>(
     `*[_type == $target && slug.current == $slug && !(_id in path("drafts.**"))][0]{
       _id, title, cover,
-      "photos": ${target === "project" ? "gallery" : "images"},
+      "photos": ${GALLERY[target] ?? "[]"},
       "draft": defined(*[_id == "drafts." + ^._id][0])
     }`,
     { target, slug },
@@ -94,15 +97,18 @@ export async function addPhotos(
   const fresh = uploaded.filter((u) => !have.has(u.ref) && u.ref !== coverRef);
 
   const patch = client.patch(doc._id);
-  const coverTo = target === "project" && (coverRef ?? (!doc.cover?.asset ? fresh.shift()?.ref : undefined));
+  const coverTo =
+    target === "post"
+      ? uploaded[0].ref
+      : target === "project" && (coverRef ?? (!doc.cover?.asset ? fresh.shift()?.ref : undefined));
   if (coverTo)
     patch.set({ cover: { _type: "image", asset: { _type: "reference", _ref: coverTo }, alt: alt ?? doc.title } });
-  const field = target === "project" ? "gallery" : "images";
-  if (fresh.length)
+  const field = GALLERY[target];
+  if (field && fresh.length)
     patch.setIfMissing({ [field]: [] }).append(
       field,
       fresh.map((u, i) => image(u.ref, i)),
     );
   await patch.commit();
-  return { title: doc.title, added: fresh.length };
+  return { title: doc.title, added: field ? fresh.length : coverTo !== doc.cover?.asset?._ref ? 1 : 0 };
 }
