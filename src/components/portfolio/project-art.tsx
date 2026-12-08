@@ -33,6 +33,14 @@ const BACKGROUNDS: Record<ProjectArtKind, [string, string]> = {
 const BRASS = "#C9A24A";
 const BRASS_DARK = "#8C6A1F";
 
+// Shortens a label to whole words that fit in `max` characters.
+function fit(label: string, max: number) {
+  if (label.length <= max) return label;
+  const space = label.lastIndexOf(" ", max);
+  if (space <= 0) return label.slice(0, max);
+  return label.slice(0, space).replace(/[\s&,·–-]+$/, "");
+}
+
 function Mark({ x, y, r, a = C.blue, b = C.cyan }: { x: number; y: number; r: number; a?: string; b?: string }) {
   // Simplified two-tone swirl, echoing the Citrix mark.
   return (
@@ -145,7 +153,7 @@ function Scene({ kind, label }: { kind: ProjectArtKind; label: string }) {
           <rect x="555" y="300" width="110" height="130" fill={C.blue} />
           <Mark x={610} y={345} r={22} a={C.white} b={C.ice} />
           <text x="610" y="400" fontSize="13" fontWeight="700" fill={C.white} textAnchor="middle">
-            {label.slice(0, 14)}
+            {fit(label, 14)}
           </text>
         </g>
       );
@@ -187,7 +195,7 @@ function Scene({ kind, label }: { kind: ProjectArtKind; label: string }) {
           <rect x="570" y="212" width="130" height="110" rx="14" fill={C.cyan} />
           <Mark x={635} y={255} r={22} a={C.white} b={C.ice} />
           <text x="635" y="305" fontSize="11" fontWeight="700" fill={C.white} textAnchor="middle">
-            {label.slice(0, 18)}
+            {fit(label, 18)}
           </text>
           <Lines x={585} y={340} w={100} n={4} gap={18} h={7} />
           <rect x="585" y="430" width="100" height="26" rx="13" fill={C.blue} />
@@ -419,7 +427,7 @@ function Scene({ kind, label }: { kind: ProjectArtKind; label: string }) {
           <rect x="266" y="60" width="268" height="500" rx="28" fill={C.white} />
           <Mark x={302} y={100} r={18} />
           <text x="330" y="106" fontSize="16" fontWeight="700" fill={C.blue}>
-            {label.slice(0, 20)}
+            {fit(label, 20)}
           </text>
           <Lines x={286} y={132} w={228} n={1} color={C.mist} h={8} />
           {Array.from({ length: 9 }, (_, i) => {
@@ -456,7 +464,7 @@ function Scene({ kind, label }: { kind: ProjectArtKind; label: string }) {
           <circle cx="600" cy="220" r="120" fill={C.cyan} opacity="0.55" />
           <Mark x={600} y={220} r={70} a={C.white} b={C.ice} />
           <text x="130" y="170" fontSize="40" fontWeight="700" fill={C.white}>
-            {label.slice(0, 16)}
+            {fit(label, 16)}
           </text>
           <Lines x={130} y={200} w={300} n={2} gap={22} color={C.ice} h={10} />
           <rect x="130" y="270" width="150" height="40" rx="20" fill={C.cyan} />
@@ -482,7 +490,7 @@ function Scene({ kind, label }: { kind: ProjectArtKind; label: string }) {
           <rect x="420" y="70" width="300" height="330" rx="6" fill={C.mist} />
           <Mark x={570} y={170} r={46} />
           <text x="570" y="262" fontSize="20" fontWeight="700" fill={C.blue} textAnchor="middle">
-            {label.slice(0, 22)}
+            {fit(label, 22)}
           </text>
           <rect x="500" y="280" width="140" height="8" rx="4" fill={C.cyan} />
           {/* camera on tripod */}
@@ -514,7 +522,7 @@ function Scene({ kind, label }: { kind: ProjectArtKind; label: string }) {
           <rect x="106" y="106" width="348" height="30" fill={C.blue} />
           <Mark x={128} y={121} r={10} a={C.white} b={C.ice} />
           <text x="146" y="127" fontSize="13" fontWeight="700" fill={C.white}>
-            {label.slice(0, 28)}
+            {fit(label, 28)}
           </text>
           {[0, 1, 2].map((i) => (
             <g key={i}>
