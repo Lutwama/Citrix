@@ -53,6 +53,7 @@ export type Service = ServiceSummary & {
   process: ProcessStep[];
   faqs: Faq[];
   heroImage: SanityImage;
+  gallery: NonNullable<SanityImage>[];
   seo: Seo;
 };
 
@@ -70,6 +71,7 @@ export type Product = {
   options: { label: string; values: string[] }[];
   idealFor: string[];
   faqs: Faq[];
+  image?: SanityImage; // shown beside the title on the product page
 };
 
 // Illustration drawn when a project has no photo; see src/components/portfolio/project-art.tsx.

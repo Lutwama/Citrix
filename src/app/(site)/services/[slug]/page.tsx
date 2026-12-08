@@ -5,6 +5,7 @@ import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa6";
 import { RichText } from "@/components/blog/rich-text";
+import { Gallery } from "@/components/portfolio/gallery";
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { ProductGrid } from "@/components/products/product-card";
 import { CtaBand, PageHero, ProcessSteps } from "@/components/sections/misc-sections";
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = await getService(slug);
   if (!service) return {};
   return pageMetadata({
-    title: `${service.title} Services in Kampala`,
+    title: `${service.title} in Kampala, Uganda`,
     description: service.summary,
     path: `/services/${slug}`,
     seo: service.seo,
@@ -70,11 +71,12 @@ export default async function ServicePage({ params }: Props) {
         eyebrow={service.title}
         title={service.headline ?? service.title}
         description={service.intro ?? service.summary}
+        image={service.heroImage}
       >
         <HStack gap={3} flexWrap="wrap" pt={2}>
           <Button asChild size="lg" rounded="full" bg="white" color="brand.blue" _hover={{ bg: "brand.ice" }} px={7}>
             <NextLink href={`/contact?service=${slug}`}>
-              Get a {service.title.toLowerCase()} quote <ArrowRight />
+              Request a Quote <ArrowRight />
             </NextLink>
           </Button>
           <Button
@@ -88,11 +90,11 @@ export default async function ServicePage({ params }: Props) {
             px={7}
           >
             <a
-              href={whatsappLink(settings.whatsapp, `Hello Citrix! I'm interested in your ${service.title} services.`)}
+              href={whatsappLink(settings.whatsapp, `Hello Citrix! I'd like to enquire about ${service.title}.`)}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <FaWhatsapp /> Ask on WhatsApp
+              <FaWhatsapp /> Enquire on WhatsApp
             </a>
           </Button>
         </HStack>
@@ -101,7 +103,7 @@ export default async function ServicePage({ params }: Props) {
       <Section>
         <Grid templateColumns={{ base: "1fr", lg: "1fr 1.1fr" }} gap={{ base: 10, lg: 16 }} alignItems="start">
           <Box>
-            <SectionHeading eyebrow="What's included" title={`Our ${service.title.toLowerCase()} services`} />
+            <SectionHeading eyebrow="What's included" title="What we offer" />
             {service.body && service.body.length > 0 && (
               <Box color="fg.muted">
                 <RichText value={service.body} />
@@ -149,6 +151,17 @@ export default async function ServicePage({ params }: Props) {
         </Section>
       )}
 
+      {service.gallery.length > 0 && (
+        <Section>
+          <SectionHeading
+            eyebrow="Gallery"
+            title="Our work"
+            description="A look at recent jobs from our team. Tap a photo to see it full size."
+          />
+          <Gallery images={service.gallery} title={`${service.title} work`} />
+        </Section>
+      )}
+
       {service.process.length > 0 && (
         <Section tone="teal">
           <SectionHeading dark eyebrow="Process" title="How we deliver" />
@@ -158,7 +171,7 @@ export default async function ServicePage({ params }: Props) {
 
       {projects.length > 0 && (
         <Section>
-          <SectionHeading eyebrow="Related work" title={`Recent ${service.title.toLowerCase()} projects`} />
+          <SectionHeading eyebrow="Related work" title="Recent projects" description={`Work from our ${service.title} team.`} />
           <SimpleGrid columns={{ base: 1, md: 3 }} gap={8}>
             {projects.map((p) => (
               <ProjectCard key={p._id} project={p} />
@@ -197,7 +210,11 @@ export default async function ServicePage({ params }: Props) {
         </Section>
       )}
 
-      <CtaBand whatsapp={settings.whatsapp} title={`Let's talk ${service.title.toLowerCase()}.`} />
+      <CtaBand
+        whatsapp={settings.whatsapp}
+        title="Let's talk about your project."
+        description={`Tell us what you need from our ${service.title} team and get a tailored quote within one business day.`}
+      />
     </>
   );
 }

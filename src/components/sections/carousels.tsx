@@ -22,9 +22,11 @@ function useCarousel(loop = false) {
 
   useEffect(() => {
     if (!api) return;
-    sync();
+    // Read the initial state on the next frame, then follow Embla's events.
+    const frame = requestAnimationFrame(sync);
     api.on("select", sync).on("reInit", sync);
     return () => {
+      cancelAnimationFrame(frame);
       api.off("select", sync).off("reInit", sync);
     };
   }, [api, sync]);

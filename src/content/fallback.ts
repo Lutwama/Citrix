@@ -6,7 +6,7 @@ export const settings: SiteSettings = {
   name: "Citrix Solutions Ltd",
   tagline: "Integrated Solutions for Modern Brand Growth",
   description:
-    "Citrix Solutions is a Kampala-based creative partner for print, graphic design, branding, fabrication, web design and event management.",
+    "Citrix Solutions Ltd is a Kampala-based integrated creative, technology and business solutions company helping businesses, institutions and organisations build, grow and stand out.",
   phone: "+256 708 985 056",
   whatsapp: "256785615450",
   email: "citrixsolutionsltd2025@gmail.com",
@@ -22,9 +22,10 @@ export const settings: SiteSettings = {
     { platform: "x", url: "https://x.com/" },
   ],
   // Replace with real counts as they grow, e.g. { value: "50+", label: "Brands served" }.
+  // The service-count stat is kept in step with the services automatically (see getSettings in src/lib/data.ts).
   stats: [
     { value: "2025", label: "Founded in Kampala" },
-    { value: "6", label: "Services under one roof" },
+    { value: "8", label: "Integrated service categories" },
     { value: "30+", label: "Products to choose from" },
     { value: "1", label: "Point of contact for everything" },
   ],
@@ -40,20 +41,22 @@ const defaultProcess = [
 export const services: Service[] = [
   {
     _id: "svc-print",
-    title: "Print",
+    title: "Printing Services",
     slug: "print",
     icon: "printer",
-    summary: "Business cards to billboards — sharp, colour-accurate printing delivered on time.",
+    summary: "Business cards, flyers, banners, stickers and large-format printing — sharp, colour-accurate and on time.",
     headline: "Print that looks as good in hand as it did on screen.",
     intro:
       "From short-run digital to large-format and promotional items, we manage the full print workflow: file prep, proofing, production and delivery across Kampala.",
     deliverables: [
-      "Business cards & stationery",
-      "Flyers, brochures & catalogues",
-      "Banners, pull-ups & billboards",
-      "Branded merchandise & apparel",
-      "Packaging & labels",
-      "Large-format & vehicle branding",
+      "Business cards",
+      "Flyers & brochures",
+      "Posters",
+      "Banners",
+      "Stickers & labels",
+      "Corporate stationery",
+      "Large-format printing",
+      "General commercial printing",
     ],
     process: defaultProcess,
     faqs: [
@@ -73,24 +76,31 @@ export const services: Service[] = [
       },
     ],
     heroImage: null,
-    seo: null,
+    gallery: [],
+    seo: {
+      title: "Printing Services in Kampala",
+      description:
+        "Business cards, flyers, brochures, posters, banners, stickers, corporate stationery and large-format printing in Kampala, Uganda, with fast turnaround.",
+    },
   },
   {
     _id: "svc-graphic-design",
     title: "Graphic Design",
     slug: "graphic-design",
     icon: "pen-tool",
-    summary: "Scroll-stopping visuals for social, print and presentations that tell your story.",
+    summary: "Logos, social media graphics, brochures, company profiles and presentations that tell your story.",
     headline: "Design that makes people stop, look and act.",
     intro:
       "Our designers create visuals that are on-brand and built for purpose — whether it's a campaign, a pitch deck or a month of social content.",
     deliverables: [
-      "Social media content",
-      "Posters & campaign artwork",
-      "Company profiles & reports",
-      "Presentations & pitch decks",
-      "Infographics & illustrations",
-      "Menus, certificates & invitations",
+      "Logo design",
+      "Poster & flyer design",
+      "Social media graphics",
+      "Brochure design",
+      "Company profiles",
+      "Presentation design",
+      "Creative layouts",
+      "Custom graphic design",
     ],
     process: defaultProcess,
     faqs: [
@@ -104,24 +114,31 @@ export const services: Service[] = [
       },
     ],
     heroImage: null,
-    seo: null,
+    gallery: [],
+    seo: {
+      title: "Graphic Design in Kampala",
+      description:
+        "Logo, poster, flyer, brochure, company profile, presentation and social media graphic design in Kampala, Uganda.",
+    },
   },
   {
     _id: "svc-branding",
-    title: "Branding",
+    title: "Branding & Corporate Identity",
     slug: "branding",
     icon: "sparkles",
-    summary: "Logos, identity systems and brand guidelines that make you unmistakable.",
+    summary: "Corporate identity, brand guidelines, uniforms, promotional merchandise and corporate gifts.",
     headline: "Build a brand people remember — and trust.",
     intro:
       "We craft brand identities from the ground up or refresh existing ones, delivering a complete, consistent system you can use everywhere.",
     deliverables: [
-      "Brand strategy & positioning",
-      "Logo design",
-      "Colour & typography systems",
+      "Corporate identity development",
       "Brand guidelines",
-      "Stationery & collateral",
-      "Signage & environmental branding",
+      "Logo & brand applications",
+      "Corporate stationery",
+      "Uniform branding",
+      "Promotional merchandise",
+      "Corporate gifts",
+      "Brand development",
     ],
     process: defaultProcess,
     faqs: [
@@ -135,24 +152,32 @@ export const services: Service[] = [
       },
     ],
     heroImage: null,
-    seo: null,
+    gallery: [],
+    seo: {
+      title: "Branding Company in Uganda | Corporate Identity",
+      description:
+        "Corporate identity, brand guidelines, uniform branding, promotional merchandise and corporate gifts for businesses and institutions in Uganda.",
+    },
   },
   {
     _id: "svc-fabrication",
-    title: "Fabrication",
+    title: "Signage & Fabrication",
     slug: "fabrication",
     icon: "hammer",
-    summary: "3D letters, light boxes, pylons and display builds — designed, fabricated and installed.",
+    summary: "3D letters, illuminated signs, pylons, billboards and vehicle branding — fabricated and installed.",
     headline: "Your brand, built in steel, acrylic and light.",
     intro:
       "We turn your brand into physical structures that work day and night: illuminated signs, pylons, shop fronts, plaques, kiosks and display units. One team takes it from site survey and engineering drawings to fabrication, installation and aftercare across Uganda.",
     deliverables: [
-      "3D & illuminated channel letters",
-      "Light boxes & backlit fabric signs",
-      "Pylons, totems & billboard structures",
-      "Shop fronts & ACP cladding",
-      "Plaques, engraving & wayfinding",
-      "Kiosks, stands & display units",
+      "3D lettering",
+      "Illuminated signs",
+      "Light boxes",
+      "Pylon signs",
+      "Billboards",
+      "Shopfront signage",
+      "Vehicle branding",
+      "Wayfinding signage",
+      "Fabrication & installation",
     ],
     process: [
       {
@@ -209,24 +234,31 @@ export const services: Service[] = [
       },
     ],
     heroImage: null,
-    seo: null,
+    gallery: [],
+    seo: {
+      title: "Signage Fabrication in Kampala",
+      description:
+        "3D lettering, illuminated signs, light boxes, pylon signs, billboards, shopfronts, vehicle branding and wayfinding, fabricated and installed in Kampala.",
+    },
   },
   {
     _id: "svc-web-design",
-    title: "Web Design",
+    title: "Web Design & Digital Solutions",
     slug: "web-design",
     icon: "monitor-smartphone",
-    summary: "Fast, mobile-first websites that turn visitors into customers.",
+    summary: "Mobile-first websites, e-commerce, SEO, digital marketing, business email, domains and hosting.",
     headline: "Websites built to perform — on every screen.",
     intro:
       "We design and build modern, SEO-friendly websites that load fast on Ugandan mobile networks and are easy for your team to update.",
     deliverables: [
-      "Business & corporate websites",
-      "Landing pages",
-      "E-commerce stores",
-      "Content management (CMS)",
-      "Hosting, domains & email setup",
-      "Maintenance & support",
+      "Website design & development",
+      "Mobile-first websites",
+      "E-commerce websites",
+      "SEO",
+      "Digital marketing",
+      "Business email solutions",
+      "Domain registration",
+      "Hosting support",
     ],
     process: defaultProcess,
     faqs: [
@@ -240,24 +272,31 @@ export const services: Service[] = [
       },
     ],
     heroImage: null,
-    seo: null,
+    gallery: [],
+    seo: {
+      title: "Website Design in Uganda | Digital Solutions",
+      description:
+        "Mobile-first website design and development, e-commerce, SEO, digital marketing, business email, domain registration and hosting support in Uganda.",
+    },
   },
   {
     _id: "svc-events",
     title: "Event Management",
     slug: "event-management",
     icon: "calendar-check",
-    summary: "Launches, conferences and corporate events — planned, branded and run end-to-end.",
+    summary: "Conferences, product launches, exhibitions, brand activations and private events — planned and run end to end.",
     headline: "Events that run smoothly and leave a lasting impression.",
     intro:
       "From concept to clean-up, we handle planning, branding, production and on-the-day coordination so you can focus on your guests.",
     deliverables: [
-      "Corporate events & conferences",
-      "Product launches & activations",
-      "Event branding & stage design",
-      "Vendor & venue coordination",
-      "Exhibition & expo stands",
-      "On-site management",
+      "Corporate conferences",
+      "Product launches",
+      "Seminars & workshops",
+      "Exhibitions",
+      "Brand activations",
+      "Corporate events",
+      "Event planning & coordination",
+      "Private events",
     ],
     process: defaultProcess,
     faqs: [
@@ -271,7 +310,149 @@ export const services: Service[] = [
       },
     ],
     heroImage: null,
-    seo: null,
+    gallery: [],
+    seo: {
+      title: "Event Management in Kampala",
+      description:
+        "Corporate conferences, product launches, seminars, exhibitions, brand activations and private events planned and coordinated in Kampala, Uganda.",
+    },
+  },
+  {
+    _id: "svc-media-production",
+    title: "Photography, Videography & Media Production",
+    slug: "media-production",
+    icon: "camera",
+    summary: "Corporate and event photography, video production, editing, motion graphics, social content and live streaming.",
+    headline: "Professional Photography, Videography & Media Production",
+    intro:
+      "Tell your story through powerful visuals. Citrix Solutions Ltd provides photography, videography and media production services that help businesses, organisations and individuals communicate their stories, showcase their brands and capture important moments.",
+    deliverables: [
+      "Professional photography",
+      "Corporate photography",
+      "Event photography",
+      "Videography",
+      "Corporate video production",
+      "Promotional videos & advertisements",
+      "Video editing",
+      "Animation & motion graphics",
+      "Social media content creation",
+      "Documentary coverage",
+      "Live streaming",
+    ],
+    process: [
+      {
+        title: "Brief",
+        description: "We talk through your story, audience, location, date and where the photos or video will be used.",
+      },
+      {
+        title: "Plan",
+        description: "A shot list or script, a schedule and a clear quote, so everyone knows what will be captured.",
+      },
+      {
+        title: "Shoot",
+        description: "Our crew captures your photos, footage or live stream on the day, with minimal disruption to you.",
+      },
+      {
+        title: "Edit & deliver",
+        description: "Selection, editing, colour, graphics and sound, then final files in the formats you need.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What do you need from me for a quote?",
+        answer:
+          "Tell us what you want covered or produced, the date and location, how long the shoot or event runs, and where the photos or video will be used. We'll confirm the crew, deliverables and timeline in your quote.",
+      },
+      {
+        question: "Can you cover both photos and video at the same event?",
+        answer:
+          "Yes. We can provide photography, videography and live streaming together, so one team plans the coverage and delivers everything.",
+      },
+      {
+        question: "Can you produce content for our social media pages?",
+        answer:
+          "Yes. We create photos, short videos, edits and motion graphics sized for social media, and can tie them in with our graphic design and branding services.",
+      },
+      {
+        question: "How do we receive the final photos and videos?",
+        answer:
+          "Final files are delivered digitally in the formats and sizes agreed in your quote, ready for print, web, social media or presentations.",
+      },
+    ],
+    heroImage: null,
+    gallery: [],
+    seo: {
+      title: "Photography & Videography in Kampala | Media Production",
+      description:
+        "Corporate and event photography, videography, promotional videos, editing, motion graphics, social media content and live streaming in Kampala, Uganda.",
+    },
+  },
+  {
+    _id: "svc-it-solutions",
+    title: "IT Solutions & Technical Support",
+    slug: "it-solutions",
+    icon: "laptop",
+    summary: "Computer sales, repairs and maintenance, software setup, networking, printer support and IT accessories.",
+    headline: "Reliable IT Solutions & Technical Support",
+    intro:
+      "Keep your business connected and productive with Citrix Solutions Ltd. We provide computer sales, repairs, maintenance, software installation, network support and technical assistance for businesses and individuals.",
+    deliverables: [
+      "Computer sales & supplies",
+      "Computer repairs",
+      "Computer maintenance",
+      "Software installation & configuration",
+      "Computer troubleshooting",
+      "Network installation & support",
+      "IT technical support",
+      "Printer installation & support",
+      "IT equipment & accessories",
+    ],
+    process: [
+      {
+        title: "Assess",
+        description: "Tell us what you need or what's gone wrong, and we diagnose the problem or scope the job.",
+      },
+      {
+        title: "Quote",
+        description: "A clear quote for the equipment, parts or work needed, before anything is bought or repaired.",
+      },
+      {
+        title: "Fix or install",
+        description: "Repairs, installation, configuration and testing, so everything works the way it should.",
+      },
+      {
+        title: "Support",
+        description: "Ongoing maintenance and help whenever your computers, network or printers need attention.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Do you supply computers and accessories?",
+        answer:
+          "Yes. We supply computers, IT equipment and accessories for offices and individuals. Tell us what you need and we'll quote suitable options.",
+      },
+      {
+        question: "What kinds of computer problems can you fix?",
+        answer:
+          "We handle repairs, troubleshooting, maintenance and software installation and configuration. Describe the problem and we'll diagnose it and quote before any repair work.",
+      },
+      {
+        question: "Can you set up or support our office network?",
+        answer:
+          "Yes. We install and support office networks and printers, and provide IT technical support to keep your team connected.",
+      },
+      {
+        question: "Do you support individuals as well as businesses?",
+        answer: "Yes. We work with businesses, institutions and individuals.",
+      },
+    ],
+    heroImage: null,
+    gallery: [],
+    seo: {
+      title: "IT Support & Computer Repair in Kampala",
+      description:
+        "Computer sales, repairs, maintenance, software installation, network installation, printer support and IT technical support in Kampala, Uganda.",
+    },
   },
 ];
 
@@ -279,6 +460,123 @@ const svc = (slug: string) => {
   const s = services.find((x) => x.slug === slug)!;
   return { title: s.title, slug: s.slug };
 };
+
+// REAL PROJECTS — photographed jobs, shown before the samples. Photos live in
+// public/images/projects/<slug>/ (some reuse the service page photos). Fill in
+// `challenge`, `solution`, `result`, `deliverables` or a client `testimonial`
+// as you confirm the details; empty fields are simply hidden.
+const photo = (url: string, alt: string) => ({ url, alt });
+const svcPhoto = (service: string, file: string, alt: string) => photo(`/images/services/${service}/${file}`, alt);
+const prjPhoto = (project: string, file: string, alt: string) => photo(`/images/projects/${project}/${file}`, alt);
+
+const realProjects: Project[] = [
+  {
+    _id: "prj-eavca-training",
+    title: "EAVCA training workshop",
+    slug: "eavca-training-workshop",
+    client: "East Africa Venture Capital Association (EAVCA)",
+    industry: "Investment & finance",
+    year: "2025",
+    duration: "One day (15 October)",
+    excerpt:
+      "A hands-on training day for EAVCA delegates: facilitated sessions in a computer lab, certificate presentations at the branded backdrop and a closing group photo.",
+    cover: svcPhoto("event-management", "eavca-training-group.jpg", "EAVCA training delegates in a group photo at the branded backdrop"),
+    services: [svc("event-management")],
+    deliverables: [],
+    products: ["corporate-events-conferences", "event-branding-backdrops"],
+    gallery: [
+      prjPhoto("eavca-training-workshop", "speaker.jpg", "Speaker presenting to delegates at the EAVCA training"),
+      svcPhoto("event-management", "eavca-training-facilitator.jpg", "Facilitator leading a session at the EAVCA training"),
+      svcPhoto("event-management", "eavca-certificate-handover.jpg", "Delegate receiving a certificate in front of an EAVCA pull-up banner"),
+      svcPhoto("event-management", "eavca-training-room.jpg", "Delegates at their workstations during the EAVCA training"),
+      prjPhoto("eavca-training-workshop", "session.jpg", "Presenter at the front of the training room"),
+    ],
+    seo: null,
+  },
+  {
+    _id: "prj-nssf-dinner",
+    title: "NSSF dinner",
+    slug: "nssf-dinner",
+    client: "National Social Security Fund (NSSF)",
+    industry: "Financial services",
+    year: "2025",
+    duration: "One evening (13 November)",
+    excerpt:
+      "An evening dinner for NSSF guests: a full banquet hall of round tables, addresses from the podium and on-stage certificate presentations.",
+    cover: svcPhoto("event-management", "nssf-dinner-hall.jpg", "Guests seated at round tables during the NSSF dinner"),
+    services: [svc("event-management")],
+    deliverables: [],
+    products: ["corporate-events-conferences"],
+    gallery: [
+      svcPhoto("event-management", "nssf-dinner-keynote.jpg", "Keynote speaker at the podium addressing guests at the NSSF dinner"),
+      prjPhoto("nssf-dinner", "master-of-ceremonies.jpg", "Host speaking from the podium as guests look on"),
+      svcPhoto("event-management", "nssf-dinner-awards.jpg", "Certificate presentation on stage at the NSSF dinner"),
+      prjPhoto("nssf-dinner", "banquet-hall.jpg", "The banquet hall filled with guests during the NSSF dinner"),
+      svcPhoto("event-management", "nssf-dinner-guests.jpg", "Guests talking at a dinner table during the NSSF dinner"),
+    ],
+    seo: null,
+  },
+  {
+    _id: "prj-shop-signs",
+    title: "Shop signs and display boards",
+    slug: "shop-signs-display-boards",
+    client: "Retail, hospitality and service businesses",
+    industry: "Retail & hospitality",
+    excerpt:
+      "Shop-front signs, light boxes and free-standing display boards designed, printed, framed and installed for a range of local businesses.",
+    cover: svcPhoto("fabrication", "jimo-plastics-shop-sign.jpg", "Jimo Plastics and Home Appliances shop sign installed above the storefront"),
+    services: [svc("fabrication"), svc("print")],
+    deliverables: [],
+    products: ["signage", "light-boxes", "kiosks-display-units"],
+    gallery: [
+      svcPhoto("fabrication", "ka-wali-restaurant-sign.jpg", "Ka-Wali Restaurant sign installed above the restaurant entrance"),
+      svcPhoto("fabrication", "ugachick-light-box.jpg", "Ugachick light box sign mounted on a building front"),
+      prjPhoto("shop-signs-display-boards", "bytebase-display-board.jpg", "Bytebase Technologies free-standing display board"),
+      svcPhoto("fabrication", "unisex-hair-loft-signboard.jpg", "Long Unisex Hair Loft signboard with printed hairstyle photos"),
+      prjPhoto("shop-signs-display-boards", "kapyaka-agencies-sign.jpg", "Kapyaka Agencies sign for bill payments and agent banking"),
+      prjPhoto("shop-signs-display-boards", "euromax-display-board.jpg", "Euromax free-standing display board on a steel stand"),
+      svcPhoto("fabrication", "ice-cream-sweethearts-sign.jpg", "Ice Cream Sweethearts signboard ready for installation"),
+    ],
+    seo: null,
+  },
+  {
+    _id: "prj-nassozi-lane",
+    title: "Nassozi Lane street signs",
+    slug: "nassozi-lane-street-signs",
+    client: "Nassozi Lane",
+    industry: "Community & public spaces",
+    excerpt:
+      "Reflective direction signs on steel posts, welded and assembled in our workshop so the lane is easy to find day and night.",
+    cover: svcPhoto("fabrication", "nassozi-lane-road-signs.jpg", "Reflective Nassozi Lane direction signs glowing at night"),
+    services: [svc("fabrication")],
+    deliverables: [],
+    products: ["wayfinding-systems"],
+    gallery: [
+      prjPhoto("nassozi-lane-street-signs", "assembly.jpg", "Nassozi Lane signs being assembled on their posts in the workshop"),
+      prjPhoto("nassozi-lane-street-signs", "welding-frame.jpg", "Welding the steel frame for a street sign"),
+    ],
+    seo: null,
+  },
+  {
+    _id: "prj-steel-metalwork",
+    title: "Steel gate and custom metalwork",
+    slug: "steel-gate-metalwork",
+    client: "Private and commercial clients",
+    industry: "Construction & property",
+    excerpt:
+      "A decorative steel gate, sign frames and a batch of powder-coated steel boxes, all cut, welded and finished in our own workshop.",
+    cover: svcPhoto("fabrication", "steel-gate.jpg", "Decorative steel gate with orange panels in the workshop"),
+    services: [svc("fabrication")],
+    deliverables: [],
+    products: [],
+    gallery: [
+      svcPhoto("fabrication", "steel-boxes.jpg", "Batch of blue powder-coated steel boxes made in the workshop"),
+      prjPhoto("steel-gate-metalwork", "frames.jpg", "Steel sign frames laid out in the workshop yard"),
+      prjPhoto("steel-gate-metalwork", "ring-frame.jpg", "Round steel frame and wall bracket for a projecting sign"),
+    ],
+    seo: null,
+  },
+];
 
 // SAMPLE PROJECTS — they show how the portfolio looks and are labelled
 // "Sample" on the site. Replace each with a real project (real client, story
@@ -639,15 +937,18 @@ const sampleProjects: SampleProject[] = [
   },
 ];
 
-export const projects: Project[] = sampleProjects.map(({ services: svcs, ...p }, i) => ({
-  ...p,
-  _id: `prj-${i}`,
-  sample: true,
-  cover: null,
-  services: svcs.map(svc),
-  gallery: [],
-  seo: null,
-}));
+export const projects: Project[] = [
+  ...realProjects,
+  ...sampleProjects.map(({ services: svcs, ...p }, i) => ({
+    ...p,
+    _id: `prj-${i}`,
+    sample: true,
+    cover: null,
+    services: svcs.map(svc),
+    gallery: [],
+    seo: null,
+  })),
+];
 
 // Insights articles live in ./posts.ts.
 export { categories, posts } from "./posts";

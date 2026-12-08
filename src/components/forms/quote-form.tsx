@@ -54,6 +54,8 @@ export function QuoteForm({
 }) {
   const [preselected] = useQueryState("service", parseAsString.withDefault(""));
   const [productSlug] = useQueryState("product", parseAsString.withDefault(""));
+  // Sent by the price calculator on product pages.
+  const [estimate] = useQueryState("estimate", parseAsString.withDefault(""));
   const product = products.find((p) => p.service === preselected && p.slug === productSlug);
   const [step, setStep] = useState(0);
 
@@ -73,7 +75,11 @@ export function QuoteForm({
   const form = useForm({
     defaultValues: {
       services: services.some((s) => s.slug === preselected) ? [preselected] : [],
-      description: product ? `I'd like a quote for ${product.title}. Quantity: \nSize / options: \n` : "",
+      description: estimate
+        ? `I'd like a quote for ${estimate.slice(0, 600)}\nAnything else: `
+        : product
+          ? `I'd like a quote for ${product.title}. Quantity: \nSize / options: \n`
+          : "",
       budget: "",
       timeline: "",
       name: "",

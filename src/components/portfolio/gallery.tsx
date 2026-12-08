@@ -8,6 +8,9 @@ import type { SanityImage } from "@/lib/types";
 
 type Img = NonNullable<SanityImage>;
 
+// Local files in /public are served as-is; Sanity images get resized on its CDN.
+const src = (img: Img, w: number) => (img.url.startsWith("/") ? img.url : `${img.url}?auto=format&w=${w}`);
+
 /** Image grid with a keyboard-navigable lightbox. */
 export function Gallery({ images, title }: { images: Img[]; title: string }) {
   const [index, setIndex] = useState<number | null>(null);
@@ -45,7 +48,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
             gridColumn={i % 3 === 0 ? { md: "span 2" } : undefined}
             aria-label={`Open image ${i + 1} of ${images.length}`}
           >
-            <Image src={`${img.url}?auto=format&w=1600`} alt={img.alt ?? `${title} — image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, 50vw" style={{ objectFit: "cover" }} placeholder={img.lqip ? "blur" : "empty"} blurDataURL={img.lqip} />
+            <Image src={src(img, 1600)} alt={img.alt ?? `${title} — image ${i + 1}`} fill sizes="(max-width: 768px) 100vw, 50vw" style={{ objectFit: "cover" }} placeholder={img.lqip ? "blur" : "empty"} blurDataURL={img.lqip} />
           </Box>
         ))}
       </SimpleGrid>
@@ -58,7 +61,7 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
               <Dialog.Title srOnly>{title} gallery</Dialog.Title>
               {current && (
                 <Box position="relative" w="full" h="full">
-                  <Image src={`${current.url}?auto=format&w=2400`} alt={current.alt ?? title} fill sizes="100vw" style={{ objectFit: "contain" }} />
+                  <Image src={src(current, 2400)} alt={current.alt ?? title} fill sizes="100vw" style={{ objectFit: "contain" }} />
                 </Box>
               )}
               {images.length > 1 && (

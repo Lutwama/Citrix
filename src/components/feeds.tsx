@@ -15,7 +15,7 @@ export function ProjectFeed({ initial, filters }: { initial: Paged<ProjectSummar
       filters={filters}
       initial={initial}
       initialFilter=""
-      emptyLabel="No projects in this category yet — check back soon."
+      emptyLabel="No published projects in this category yet. Contact us to see examples of this kind of work."
       renderItem={(p) => <ProjectCard project={p} />}
     />
   );

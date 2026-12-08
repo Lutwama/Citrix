@@ -22,6 +22,7 @@ export const service = defineType({
           "calendar-check",
           "megaphone",
           "camera",
+          "laptop",
           "package",
         ],
       },
@@ -36,6 +37,19 @@ export const service = defineType({
       type: "image",
       options: { hotspot: true },
       fields: [defineField({ name: "alt", type: "string" })],
+    }),
+    defineField({
+      name: "gallery",
+      description: "Photos of your work, shown in the “Our work” section of the service page",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "image",
+          options: { hotspot: true },
+          fields: [defineField({ name: "alt", type: "string" })],
+        }),
+      ],
+      options: { layout: "grid" },
     }),
     defineField({ name: "deliverables", type: "array", of: [defineArrayMember({ type: "string" })] }),
     defineField({

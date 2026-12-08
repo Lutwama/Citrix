@@ -4,10 +4,12 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa6";
+import { PriceCalculator } from "@/components/products/price-calculator";
 import { PriceTag, ProductGrid } from "@/components/products/product-card";
 import { CtaBand, PageHero } from "@/components/sections/misc-sections";
 import { FaqList } from "@/components/ui/faq-list";
 import { Section, SectionHeading } from "@/components/ui/primitives";
+import { pricing } from "@/content/pricing";
 import { getProduct, getProducts, getProductsByService, getService, getSettings } from "@/lib/data";
 import { breadcrumbJsonLd, JsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -42,6 +44,7 @@ export default async function ProductPage({ params }: Props) {
   const path = `/services/${slug}/${productSlug}`;
   const related = siblings.filter((p) => p.slug !== product.slug).slice(0, 3);
   const waMessage = `Hello Citrix! I'd like a quote for ${product.title}.`;
+  const rule = pricing[product.slug];
 
   return (
     <>
@@ -74,14 +77,20 @@ export default async function ProductPage({ params }: Props) {
         ])}
       />
 
-      <PageHero eyebrow={service.title} title={product.title} description={product.summary}>
+      <PageHero eyebrow={service.title} title={product.title} description={product.summary} image={product.image}>
         <Stack gap={5} pt={2}>
           <PriceTag product={product} dark />
           <HStack gap={3} flexWrap="wrap">
             <Button asChild size="lg" rounded="full" bg="white" color="brand.blue" _hover={{ bg: "brand.ice" }} px={7}>
-              <NextLink href={`/contact?service=${slug}&product=${product.slug}`}>
-                Get a quote <ArrowRight />
-              </NextLink>
+              {rule ? (
+                <a href="#estimate">
+                  Estimate your price <ArrowRight />
+                </a>
+              ) : (
+                <NextLink href={`/contact?service=${slug}&product=${product.slug}`}>
+                  Get a quote <ArrowRight />
+                </NextLink>
+              )}
             </Button>
             <Button
               asChild
@@ -143,39 +152,51 @@ export default async function ProductPage({ params }: Props) {
               </List.Root>
             </Box>
 
-            {product.options.length > 0 && (
-              <Box>
-                <Heading as="h2" textStyle="h3" color="heading" mb={5}>
-                  Options
-                </Heading>
-                <Stack gap={5}>
-                  {product.options.map((o) => (
-                    <Box key={o.label}>
-                      <Text fontWeight="700" fontFamily="heading" color="ink" mb={2}>
-                        {o.label}
-                      </Text>
-                      <Wrap gap={2}>
-                        {o.values.map((v) => (
-                          <Box
-                            key={v}
-                            as="span"
-                            px={3}
-                            py={1.5}
-                            rounded="full"
-                            borderWidth="1px"
-                            borderColor="brand.ice"
-                            color="accent"
-                            fontSize="sm"
-                            fontWeight="600"
-                          >
-                            {v}
-                          </Box>
-                        ))}
-                      </Wrap>
-                    </Box>
-                  ))}
-                </Stack>
+            {rule ? (
+              <Box id="estimate" scrollMarginTop="110px">
+                <PriceCalculator
+                  rule={rule}
+                  title={product.title}
+                  service={slug}
+                  product={product.slug}
+                  whatsapp={settings.whatsapp}
+                />
               </Box>
+            ) : (
+              product.options.length > 0 && (
+                <Box>
+                  <Heading as="h2" textStyle="h3" color="heading" mb={5}>
+                    Options
+                  </Heading>
+                  <Stack gap={5}>
+                    {product.options.map((o) => (
+                      <Box key={o.label}>
+                        <Text fontWeight="700" fontFamily="heading" color="ink" mb={2}>
+                          {o.label}
+                        </Text>
+                        <Wrap gap={2}>
+                          {o.values.map((v) => (
+                            <Box
+                              key={v}
+                              as="span"
+                              px={3}
+                              py={1.5}
+                              rounded="full"
+                              borderWidth="1px"
+                              borderColor="brand.ice"
+                              color="accent"
+                              fontSize="sm"
+                              fontWeight="600"
+                            >
+                              {v}
+                            </Box>
+                          ))}
+                        </Wrap>
+                      </Box>
+                    ))}
+                  </Stack>
+                </Box>
+              )
             )}
           </Stack>
 
@@ -261,12 +282,12 @@ export default async function ProductPage({ params }: Props) {
 
       {related.length > 0 && (
         <Section>
-          <SectionHeading eyebrow={service.title} title={`More ${service.title.toLowerCase()} products`} />
+          <SectionHeading eyebrow={service.title} title="More products in this category" />
           <ProductGrid products={related} />
           <Box mt={10}>
             <Button asChild variant="outline" colorPalette="brand" rounded="full" size="lg" px={8}>
               <NextLink href={`/services/${slug}`}>
-                All {service.title.toLowerCase()} products <ArrowRight />
+                All {service.title} <ArrowRight />
               </NextLink>
             </Button>
           </Box>

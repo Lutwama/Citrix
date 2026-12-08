@@ -11,7 +11,7 @@ export function ServiceCard({ service }: { service: ServiceSummary }) {
       as="article"
       role="group"
       h="full"
-      p={{ base: 6, md: 8 }}
+      p={{ base: 6, md: 8, xl: 7 }}
       rounded="card"
       bg="surface"
       borderWidth="1px"
@@ -63,7 +63,7 @@ export function ServiceCard({ service }: { service: ServiceSummary }) {
 
 export function ServicesGrid({ services }: { services: ServiceSummary[] }) {
   return (
-    <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={6}>
+    <SimpleGrid columns={{ base: 1, md: 2, xl: 4 }} gap={6}>
       {services.map((s, i) => (
         <Reveal key={s._id} delay={i * 0.06} style={{ height: "100%" }}>
           <ServiceCard service={s} />

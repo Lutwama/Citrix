@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import * as fallback from "@/content/fallback";
 import { products as fallbackProducts } from "@/content/products";
+import { productPhotos } from "@/content/product-photos";
+import { servicePhotos, servicePhotoUrl } from "@/content/service-photos";
 import { isSanityConfigured } from "@/sanity/env";
 import { sanityFetch } from "@/sanity/client";
 import * as q from "@/sanity/queries";
@@ -51,26 +53,72 @@ const summarizeProject = ({ _id, title, slug, client, year, industry, cover, art
 
 const summarizePost = ({ body: _b, paragraphs: _p, content: _c, products: _pr, seo: _s, ...rest }: Post): PostSummary => rest;
 
+// A stat such as "6 · Services under one roof" always shows the real number of
+// service categories, so the count can't drift when services are added.
+const SERVICE_COUNT_STAT = /\bservices?\b/i;
+
+function withServiceCount(settings: SiteSettings, count: number): SiteSettings {
+  return {
+    ...settings,
+    stats: settings.stats.map((stat) =>
+      SERVICE_COUNT_STAT.test(stat.label) && /^\s*\d+\s*$/.test(stat.value)
+        ? { value: String(count), label: "Integrated service categories" }
+        : stat,
+    ),
+  };
+}
+
 export const getSettings = cache(async (): Promise<SiteSettings> => {
-  if (!isSanityConfigured) return fallback.settings;
+  const services = await getServices();
+  if (!isSanityConfigured) return withServiceCount(fallback.settings, services.length);
   const s = await sanityFetch<Partial<SiteSettings> | null>(q.settingsQuery, {}, ["siteSettings"]);
   // Merge so a half-filled settings document never blanks the site.
-  return { ...fallback.settings, ...Object.fromEntries(Object.entries(s ?? {}).filter(([, v]) => v != null && v !== "")) };
+  const merged = { ...fallback.settings, ...Object.fromEntries(Object.entries(s ?? {}).filter(([, v]) => v != null && v !== "")) };
+  return withServiceCount(merged, services.length);
 });
+
+// Services published in Sanity come first, in their Studio order. Any service
+// defined in src/content/fallback.ts that isn't in Sanity yet is added after
+// them, so a new service category goes live with the code and can be moved
+// into the Studio later (scripts/upgrade-services.ts).
+const missingFallbackServices = (slugs: string[]) => fallback.services.filter((s) => !slugs.includes(s.slug));
+
+const summarizeService = ({ _id, title, slug, icon, summary }: Service): ServiceSummary => ({ _id, title, slug, icon, summary });
 
 export const getServices = cache(async (): Promise<ServiceSummary[]> => {
-  if (!(await fromSanity("service"))) return fallback.services;
-  return sanityFetch(q.servicesQuery, {}, ["service"]);
+  if (!(await fromSanity("service"))) return fallback.services.map(summarizeService);
+  const remote = await sanityFetch<ServiceSummary[]>(q.servicesQuery, {}, ["service"]);
+  return [...remote, ...missingFallbackServices(remote.map((s) => s.slug)).map(summarizeService)];
 });
+
+// Photos uploaded in Sanity win; otherwise use the files listed in
+// src/content/service-photos.ts.
+function withLocalPhotos(service: Service | null): Service | null {
+  if (!service) return null;
+  const local = servicePhotos[service.slug];
+  if (!local) return service;
+  const toImage = ({ file, alt }: { file: string; alt: string }) => ({ url: servicePhotoUrl(service.slug, file), alt });
+  return {
+    ...service,
+    heroImage: service.heroImage?.url ? service.heroImage : local.hero ? toImage(local.hero) : null,
+    gallery: service.gallery.length > 0 ? service.gallery : local.gallery.map(toImage),
+  };
+}
 
 export const getService = cache(async (slug: string): Promise<Service | null> => {
-  if (!(await fromSanity("service"))) return fallback.services.find((s) => s.slug === slug) ?? null;
-  return sanityFetch(q.serviceQuery, { slug }, ["service"]);
+  const local = fallback.services.find((s) => s.slug === slug) ?? null;
+  if (!(await fromSanity("service"))) return withLocalPhotos(local);
+  const remote = await sanityFetch<Service | null>(q.serviceQuery, { slug }, ["service"]);
+  return withLocalPhotos(remote ?? local);
 });
 
+// A photo uploaded in Sanity wins; otherwise use src/content/product-photos.ts.
+const withProductPhoto = (p: Product): Product =>
+  p.image?.url || !productPhotos[p.slug] ? p : { ...p, image: productPhotos[p.slug] };
+
 export const getProducts = cache(async (): Promise<Product[]> => {
-  if (!(await fromSanity("product"))) return fallbackProducts;
-  return sanityFetch(q.productsQuery, {}, ["product", "service"]);
+  if (!(await fromSanity("product"))) return fallbackProducts.map(withProductPhoto);
+  return (await sanityFetch<Product[]>(q.productsQuery, {}, ["product", "service"])).map(withProductPhoto);
 });
 
 export async function getProductsByService(service: string): Promise<Product[]> {
@@ -168,7 +216,9 @@ export const getAllSlugs = cache(
           )
         : null;
     return {
-      services: services ? remote!.services : fallback.services.map((s) => s.slug),
+      services: services
+        ? [...remote!.services, ...missingFallbackServices(remote!.services).map((s) => s.slug)]
+        : fallback.services.map((s) => s.slug),
       projects: projects ? remote!.projects : fallback.projects.map((p) => p.slug),
       posts: posts ? remote!.posts : fallback.posts.map((p) => p.slug),
     };

@@ -20,6 +20,13 @@ export const product = defineType({
     defineField({ name: "summary", type: "text", rows: 2, validation: (r) => r.required() }),
     defineField({ name: "description", type: "text", rows: 4 }),
     defineField({
+      name: "image",
+      description: "Photo shown beside the title on the product page",
+      type: "image",
+      options: { hotspot: true },
+      fields: [defineField({ name: "alt", type: "string" })],
+    }),
+    defineField({
       name: "priceFrom",
       title: "Starting price (UGX)",
       description: 'A plain number, e.g. 50000. Leave empty to show "Price on request".',

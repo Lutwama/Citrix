@@ -1,10 +1,11 @@
-import { Box, Button, Flex, Heading, HStack, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Grid, Heading, HStack, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import { ArrowRight } from "lucide-react";
 import NextLink from "next/link";
 import { FaWhatsapp } from "react-icons/fa6";
+import { Media } from "@/components/ui/media";
 import { Reveal } from "@/components/ui/reveal";
 import { Section, SectionHeading } from "@/components/ui/primitives";
-import type { ProcessStep, SiteSettings } from "@/lib/types";
+import type { ProcessStep, SanityImage, SiteSettings } from "@/lib/types";
 import { DEFAULT_WA_MESSAGE, whatsappLink } from "@/lib/whatsapp";
 
 export function StatsBand({ stats }: { stats: SiteSettings["stats"] }) {
@@ -109,30 +110,52 @@ export function PageHero({
   title,
   description,
   children,
+  image,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
   children?: React.ReactNode;
+  // Optional photo shown beside the text on large screens, below it on small ones.
+  image?: SanityImage;
 }) {
+  const text = (
+    <Stack gap={5} maxW="3xl">
+      {eyebrow && (
+        <Text textStyle="eyebrow" color="brand.ice">
+          {eyebrow}
+        </Text>
+      )}
+      <Heading as="h1" textStyle="h1" color="white">
+        {title}
+      </Heading>
+      {description && (
+        <Text textStyle="lead" color="whiteAlpha.900">
+          {description}
+        </Text>
+      )}
+      {children}
+    </Stack>
+  );
+
   return (
     <Section tone="blue" py={{ base: 16, md: 24 }}>
-      <Stack gap={5} maxW="3xl">
-        {eyebrow && (
-          <Text textStyle="eyebrow" color="brand.ice">
-            {eyebrow}
-          </Text>
-        )}
-        <Heading as="h1" textStyle="h1" color="white">
-          {title}
-        </Heading>
-        {description && (
-          <Text textStyle="lead" color="whiteAlpha.900">
-            {description}
-          </Text>
-        )}
-        {children}
-      </Stack>
+      {image?.url ? (
+        <Grid templateColumns={{ base: "1fr", lg: "1.1fr 1fr" }} gap={{ base: 10, lg: 14 }} alignItems="center">
+          {text}
+          <Media
+            image={image}
+            alt={title}
+            priority
+            sizes="(max-width: 1024px) 100vw, 45vw"
+            aspectRatio={4 / 3}
+            rounded="card"
+            boxShadow="2xl"
+          />
+        </Grid>
+      ) : (
+        text
+      )}
     </Section>
   );
 }

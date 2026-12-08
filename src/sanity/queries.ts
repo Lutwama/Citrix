@@ -33,6 +33,12 @@ export const serviceQuery = groq`*[_type == "service" && slug.current == $slug][
   "process": coalesce(process[]{ title, description }, []),
   "faqs": coalesce(faqs[]{ question, answer }, []),
   "heroImage": ${image("heroImage")},
+  "gallery": coalesce(gallery[]{
+    "url": asset->url, alt,
+    "lqip": asset->metadata.lqip,
+    "width": asset->metadata.dimensions.width,
+    "height": asset->metadata.dimensions.height
+  }, []),
   ${seo}
 }`;
 
@@ -43,7 +49,8 @@ export const productsQuery = groq`*[_type == "product" && defined(service->slug.
   "includes": coalesce(includes, []),
   "options": coalesce(options[]{ label, "values": coalesce(values, []) }, []),
   "idealFor": coalesce(idealFor, []),
-  "faqs": coalesce(faqs[]{ question, answer }, [])
+  "faqs": coalesce(faqs[]{ question, answer }, []),
+  "image": ${image("image")}
 }`;
 
 const projectSummary = groq`

@@ -1086,10 +1086,37 @@ const drafts: Draft[] = [
   },
 ];
 
+// Cover photos, keyed by article slug. Stock photos are licensed for free
+// commercial use (see docs/photo-credits.md); /images/services/ are our own.
+const stock = (file: string, alt: string) => ({ url: `/images/stock/${file}`, alt });
+const covers: Record<string, NonNullable<Post["cover"]>> = {
+  "shop-signs-buyers-guide": stock("illuminated-letter-sign.jpg", "Illuminated letter sign on a building front at night"),
+  "sign-materials-compared": stock("acrylic-room-sign.jpg", "Clear acrylic room sign with black mounting blocks"),
+  "product-labels-packaging-uganda": stock("labelled-product-jars.jpg", "Glass jars with printed product labels on a shelf"),
+  "brand-identity-process": stock("brand-moodboard.jpg", "Brand moodboard with photos, colour swatches and notes"),
+  "social-media-design-guide": stock("phone-social-post.jpg", "Hands holding a phone showing a social media post"),
+  "website-payments-mobile-money": stock("phone-tap-to-pay.jpg", "Customer paying with a phone at a card terminal"),
+  "corporate-conference-planning-timeline": stock("conference-question-time.jpg", "Delegate asking a question during a conference session"),
+  "business-cards-buyers-guide": stock("business-cards-holder.jpg", "Printed business cards in a clear holder"),
+  "print-ready-files-checklist": stock("large-format-printer.jpg", "Large-format printer printing a full-colour design"),
+  "pull-up-vs-pvc-banner-vs-backdrop": {
+    url: "/images/services/event-management/eavca-certificate-handover.jpg",
+    alt: "Certificate handover in front of a branded pull-up banner at an EAVCA training",
+  },
+  "signs-your-brand-needs-a-refresh": stock("illuminated-open-sign.jpg", "Illuminated sign above a shop entrance"),
+  "brand-identity-package-explained": stock("kraft-stationery-set.jpg", "Set of kraft-paper stationery and business cards"),
+  "logo-file-formats-explained": stock("branding-sketch.jpg", "Hand-lettered notes listing identity, logo, design and strategy"),
+  "company-profile-that-wins-tenders": stock("executives-reviewing-documents.jpg", "Two executives reviewing a printed document together"),
+  "mobile-speed-ugandan-websites": stock("professional-on-phone.jpg", "Professional browsing on her phone"),
+  "prepare-before-building-website": stock("website-wireframe-sketch.jpg", "Website wireframe sketched in a notebook"),
+  "product-launch-event-planning": stock("event-stage-lighting.jpg", "Event stage lit with spotlights before a launch"),
+  "exhibition-stand-checklist": stock("exhibition-stand-visitors.jpg", "Exhibitor talking to visitors at a product stand"),
+};
+
 export const posts: Post[] = drafts.map(({ category, ...d }, i) => ({
   ...d,
   _id: `post-${i + 1}`,
-  cover: null,
+  cover: covers[d.slug] ?? null,
   category: cat(category),
   author: { name: "Citrix Team" },
   readingMinutes: readingMinutes(d.content),
