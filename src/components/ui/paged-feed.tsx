@@ -68,7 +68,15 @@ export function PagedFeed<T extends { _id: string }>({
     <Box>
       {search && (
         <Box role="search" position="relative" maxW={{ base: "full", md: "md" }} mb={6}>
-          <Box position="absolute" left={4} top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none">
+          <Box
+            position="absolute"
+            left={4}
+            top="50%"
+            transform="translateY(-50%)"
+            color="fg.muted"
+            pointerEvents="none"
+            zIndex={1}
+          >
             <Search size={18} />
           </Box>
           <Input
@@ -95,6 +103,7 @@ export function PagedFeed<T extends { _id: string }>({
               right={2}
               top="50%"
               transform="translateY(-50%)"
+              zIndex={1}
               onClick={() => {
                 setTyped("");
                 setTerm(null);
@@ -105,7 +114,19 @@ export function PagedFeed<T extends { _id: string }>({
           )}
         </Box>
       )}
-      <HStack as="nav" aria-label="Filter" gap={2} mb={10} flexWrap="wrap">
+      {/* One swipeable row on phones, wrapping rows on larger screens. */}
+      <HStack
+        as="nav"
+        aria-label="Filter"
+        gap={2}
+        mb={10}
+        flexWrap={{ base: "nowrap", md: "wrap" }}
+        overflowX={{ base: "auto", md: "visible" }}
+        mx={{ base: -4, md: 0 }}
+        px={{ base: 4, md: 0 }}
+        pb={{ base: 2, md: 0 }}
+        css={{ scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}
+      >
         {[{ label: "All", value: "" }, ...filters].map((f) => {
           const active = f.value === filter;
           return (
@@ -114,6 +135,7 @@ export function PagedFeed<T extends { _id: string }>({
               size="sm"
               rounded="full"
               px={5}
+              flexShrink={0}
               variant={active ? "solid" : "outline"}
               colorPalette="brand"
               aria-pressed={active}
