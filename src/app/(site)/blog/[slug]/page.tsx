@@ -1,5 +1,5 @@
 import { Box, Button, Container, Grid, Heading, HStack, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
@@ -12,6 +12,7 @@ import {
   TableOfContents,
 } from "@/components/blog/article-content";
 import { formatDate, PostCard } from "@/components/blog/post-card";
+import { Gallery } from "@/components/portfolio/gallery";
 import { ProductGrid } from "@/components/products/product-card";
 import { CtaBand } from "@/components/sections/misc-sections";
 import { Media } from "@/components/ui/media";
@@ -51,7 +52,7 @@ export default async function PostPage({ params }: Props) {
     getPosts({ limit: 4 }),
     getProducts(),
   ]);
-  const related = [...sameCategory.items, ...latest.items]
+  const related = [...(post.related ?? []), ...sameCategory.items, ...latest.items]
     .filter((p, i, all) => p.slug !== slug && all.findIndex((x) => x.slug === p.slug) === i)
     .slice(0, 3);
   const promoted = (post.products ?? [])
@@ -72,6 +73,8 @@ export default async function PostPage({ params }: Props) {
           description: post.excerpt,
           datePublished: post.publishedAt,
           author: { "@type": "Organization", name: post.author?.name ?? settings.name },
+          ...(post.category ? { articleSection: post.category.title } : {}),
+          inLanguage: "en-UG",
           publisher: { "@id": `${siteUrl}/#organization` },
           mainEntityOfPage: url,
           ...(post.cover?.url ? { image: post.cover.url } : {}),
@@ -118,6 +121,7 @@ export default async function PostPage({ params }: Props) {
               {post.author && (
                 <Text fontSize="sm" color="fg.muted">
                   By <b>{post.author.name}</b>
+                  {post.author.role ? `, ${post.author.role}` : ""}
                 </Text>
               )}
             </Stack>
@@ -161,25 +165,83 @@ export default async function PostPage({ params }: Props) {
                 ))
               )}
 
+              {post.gallery && post.gallery.length > 0 && (
+                <Box mt={12}>
+                  <Heading as="h2" textStyle="h3" color="heading" mb={5}>
+                    More images
+                  </Heading>
+                  <Gallery images={post.gallery} title={post.title} />
+                </Box>
+              )}
+
+              {post.author && (post.author.bio || post.author.photo?.url) && (
+                <HStack
+                  mt={12}
+                  gap={5}
+                  p={{ base: 5, md: 6 }}
+                  rounded="card"
+                  bg="surface.mist"
+                  alignItems="flex-start"
+                >
+                  {post.author.photo?.url && (
+                    <Media
+                      image={post.author.photo}
+                      alt={post.author.name}
+                      seed={post.author.name}
+                      boxSize={16}
+                      rounded="full"
+                      flexShrink={0}
+                      sizes="64px"
+                    />
+                  )}
+                  <Box>
+                    <Text textStyle="eyebrow" color="fg.muted" mb={1}>
+                      Written by
+                    </Text>
+                    <Text fontWeight="700" fontFamily="heading" color="heading">
+                      {post.author.name}
+                      {post.author.role ? (
+                        <Text as="span" fontWeight="400" color="fg.muted">
+                          {" "}
+                          · {post.author.role}
+                        </Text>
+                      ) : null}
+                    </Text>
+                    {post.author.bio && (
+                      <Text color="fg.muted" mt={1}>
+                        {post.author.bio}
+                      </Text>
+                    )}
+                  </Box>
+                </HStack>
+              )}
+
               <Box mt={12} p={{ base: 6, md: 8 }} rounded="card" bg="brand.blue" color="white">
                 <Heading as="h2" fontSize="xl" fontFamily="heading" fontWeight="700" mb={2}>
                   Have a question about this?
                 </Heading>
                 <Text color="brand.ice" mb={5}>
-                  Our team is happy to advise, with no obligation. Send us a message on WhatsApp.
+                  Our team is happy to advise, with no obligation. Request a quote or send us a message on WhatsApp.
                 </Text>
-                <Button asChild rounded="full" bg="#25D366" color="white" _hover={{ bg: "#1EBE5A" }}>
-                  <a
-                    href={whatsappLink(
-                      settings.whatsapp,
-                      `Hello Citrix! I just read "${post.title}" and have a question.`,
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <FaWhatsapp /> Chat on WhatsApp
-                  </a>
-                </Button>
+                <HStack gap={3} flexWrap="wrap">
+                  <Button asChild rounded="full" bg="white" color="brand.blue" _hover={{ bg: "brand.ice" }}>
+                    <NextLink href="/contact">
+                      Request a Quote <ArrowRight />
+                    </NextLink>
+                  </Button>
+                  <Button asChild rounded="full" bg="#25D366" color="white" _hover={{ bg: "#1EBE5A" }}>
+                    <a
+                      href={whatsappLink(
+                        settings.whatsapp,
+                        `Hello Citrix! I just read "${post.title}" and have a question.`,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <FaWhatsapp /> Chat on WhatsApp
+                    </a>
+                  </Button>
+                </HStack>
               </Box>
             </Box>
           </Grid>
@@ -199,7 +261,7 @@ export default async function PostPage({ params }: Props) {
 
       {related.length > 0 && (
         <Section tone="mist">
-          <SectionHeading eyebrow="Keep reading" title="More insights" />
+          <SectionHeading eyebrow="Keep reading" title="Related articles" />
           <SimpleGrid columns={{ base: 1, md: 3 }} gap={6}>
             {related.map((p) => (
               <PostCard key={p._id} post={p} />

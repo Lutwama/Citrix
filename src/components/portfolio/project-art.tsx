@@ -25,6 +25,8 @@ const BACKGROUNDS: Record<ProjectArtKind, [string, string]> = {
   pylon: [C.ink, C.teal],
   lightbox: [C.ink, C.blue],
   plaque: [C.teal, C.cyan],
+  camera: [C.ink, C.teal],
+  network: [C.blue, C.ink],
 };
 
 // Brass tones for engraved plaques.
@@ -465,6 +467,89 @@ function Scene({ kind, label }: { kind: ProjectArtKind; label: string }) {
             <rect x="630" y="390" width="120" height="100" fill={C.teal} />
             <Mark x={690} y={440} r={28} a={C.white} b={C.ice} />
             <Lines x={632} y={505} w={110} n={3} gap={16} color={C.ice} h={6} />
+          </g>
+        </g>
+      );
+    case "camera":
+      return (
+        <g>
+          {/* softbox light */}
+          <polygon points="80,90 210,60 210,250 80,220" fill={C.white} opacity="0.9" />
+          <polygon points="210,60 250,120 250,190 210,250" fill={C.ice} />
+          <rect x="242" y="150" width="8" height="300" fill={C.ice} opacity="0.7" />
+          <polygon points="250,120 520,40 520,330 250,190" fill={C.ice} opacity="0.08" />
+          {/* backdrop with subject */}
+          <rect x="420" y="70" width="300" height="330" rx="6" fill={C.mist} />
+          <Mark x={570} y={170} r={46} />
+          <text x="570" y="262" fontSize="20" fontWeight="700" fill={C.blue} textAnchor="middle">
+            {label.slice(0, 22)}
+          </text>
+          <rect x="500" y="280" width="140" height="8" rx="4" fill={C.cyan} />
+          {/* camera on tripod */}
+          <rect x="300" y="250" width="170" height="110" rx="14" fill={C.ink} />
+          <rect x="330" y="232" width="56" height="24" rx="6" fill={C.ink} />
+          <circle cx="385" cy="305" r="42" fill={C.teal} />
+          <circle cx="385" cy="305" r="30" fill={C.ink} />
+          <circle cx="385" cy="305" r="16" fill={C.cyan} />
+          <circle cx="376" cy="296" r="5" fill={C.white} opacity="0.8" />
+          <rect x="440" y="266" width="16" height="10" rx="3" fill={C.cyan} />
+          <path d="M385 360 L330 540 M385 360 L385 540 M385 360 L440 540" stroke={C.ice} strokeWidth="8" strokeLinecap="round" />
+          {/* video timeline */}
+          <rect x="460" y="430" width="290" height="120" rx="12" fill={C.white} opacity="0.95" />
+          <circle cx="490" cy="460" r="12" fill={C.cyan} />
+          <path d="M486 453 l10 7 l-10 7 z" fill={C.white} />
+          <rect x="512" y="455" width="210" height="10" rx="5" fill={C.ice} />
+          <rect x="512" y="455" width="90" height="10" rx="5" fill={C.blue} />
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x={480 + i * 66} y={490} width="58" height="40" rx="4" fill={i % 2 ? C.teal : C.blue} opacity="0.85" />
+          ))}
+        </g>
+      );
+    case "network":
+      return (
+        <g>
+          {/* monitor */}
+          <rect x="90" y="90" width="380" height="250" rx="14" fill={C.ink} />
+          <rect x="106" y="106" width="348" height="218" rx="4" fill={C.white} />
+          <rect x="106" y="106" width="348" height="30" fill={C.blue} />
+          <Mark x={128} y={121} r={10} a={C.white} b={C.ice} />
+          <text x="146" y="127" fontSize="13" fontWeight="700" fill={C.white}>
+            {label.slice(0, 28)}
+          </text>
+          {[0, 1, 2].map((i) => (
+            <g key={i}>
+              <rect x={124 + i * 108} y={152} width="96" height="70" rx="8" fill={C.mist} />
+              <rect x={136 + i * 108} y={166} width={[50, 64, 40][i]} height="8" rx="4" fill={C.blue} />
+              <rect x={136 + i * 108} y={184} width="70" height="24" rx="4" fill={i === 1 ? C.cyan : C.ice} />
+            </g>
+          ))}
+          <path d="M124 300 l40 -30 l40 14 l40 -40 l40 20 l40 -34 l60 10" stroke={C.cyan} strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="250" y="340" width="60" height="50" fill={C.ink} />
+          <rect x="200" y="388" width="160" height="12" rx="6" fill={C.ink} />
+          {/* server rack */}
+          <rect x="560" y="70" width="170" height="330" rx="10" fill={C.ink} />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i}>
+              <rect x={576} y={88 + i * 60} width="138" height="46" rx="5" fill={C.teal} />
+              <circle cx={594} cy={111 + i * 60} r="5" fill={i === 2 ? C.cyan : C.ice} />
+              <circle cx={610} cy={111 + i * 60} r="5" fill={C.ice} opacity="0.6" />
+              <rect x={630} y={106 + i * 60} width="70" height="10" rx="3" fill={C.ink} opacity="0.5" />
+            </g>
+          ))}
+          {/* network links */}
+          <path d="M470 220 C 520 220, 520 180, 560 180" stroke={C.ice} strokeWidth="5" fill="none" strokeDasharray="10 8" />
+          <circle cx="160" cy="500" r="34" fill={C.white} />
+          <circle cx="400" cy="500" r="34" fill={C.white} />
+          <circle cx="640" cy="500" r="34" fill={C.white} />
+          <path d="M194 500 H366 M434 500 H606 M645 466 V400 M400 466 V400 M160 466 V400" stroke={C.ice} strokeWidth="5" />
+          <rect x="144" y="488" width="32" height="22" rx="3" fill={C.blue} />
+          <rect x="384" y="488" width="32" height="22" rx="3" fill={C.cyan} />
+          <rect x="624" y="488" width="32" height="22" rx="3" fill={C.teal} />
+          {/* wrench */}
+          <g transform="rotate(-35 470 470)">
+            <rect x="455" y="420" width="30" height="110" rx="10" fill={C.cyan} />
+            <circle cx="470" cy="420" r="28" fill={C.cyan} />
+            <rect x="460" y="388" width="20" height="30" fill={C.blue} />
           </g>
         </g>
       );

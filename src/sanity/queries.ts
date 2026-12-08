@@ -55,7 +55,8 @@ export const productsQuery = groq`*[_type == "product" && defined(service->slug.
 const projectSummary = groq`
   _id, title, "slug": slug.current, client, year, industry, art, sample,
   "cover": ${image("cover")},
-  "services": coalesce(services[]->{ title, "slug": slug.current }, [])`;
+  "services": coalesce(services[]->{ title, "slug": slug.current }, []),
+  "tags": coalesce(tags, [])`;
 
 const projectFilter = groq`_type == "project" && (!defined($service) || $service == "" || $service in services[]->slug.current)`;
 
@@ -67,7 +68,7 @@ export const projectsQuery = groq`{
 export const featuredProjectsQuery = groq`*[_type == "project"] | order(featured desc, year desc)[0...6]{ ${projectSummary} }`;
 
 export const projectQuery = groq`*[_type == "project" && slug.current == $slug][0]{
-  ${projectSummary}, excerpt, location, duration, challenge, solution, result,
+  ${projectSummary}, excerpt, location, duration, challenge, solution, result, completedAt, description,
   "deliverables": coalesce(deliverables, []),
   "products": coalesce(products[]->slug.current, []),
   "galleryArt": coalesce(galleryArt, []),
@@ -87,10 +88,14 @@ const postSummary = groq`
   _id, title, "slug": slug.current, excerpt, publishedAt, art,
   "cover": ${image("cover")},
   "category": category->{ title, "slug": slug.current },
-  "author": author->{ name },
-  "readingMinutes": round(length(pt::text(body)) / 5 / 200)`;
+  "author": author->{ name, role, bio, "photo": ${image("photo")} },
+  "readingMinutes": coalesce(readingTime, round(length(pt::text(body)) / 5 / 200))`;
 
-const postFilter = groq`_type == "post" && defined(slug.current) && (!defined($category) || $category == "" || category->slug.current == $category)`;
+// $terms is the search box split into words, each with a trailing * so
+// "sign mat" finds "signage materials". Every word must match.
+const postFilter = groq`_type == "post" && defined(slug.current)
+  && (!defined($category) || $category == "" || category->slug.current == $category)
+  && (count($terms) == 0 || [title, excerpt, category->title, pt::text(body)] match $terms)`;
 
 export const postsQuery = groq`{
   "items": *[${postFilter}] | order(publishedAt desc)[$start...$end]{ ${postSummary} },
@@ -110,10 +115,19 @@ export const postQuery = groq`*[_type == "post" && slug.current == $slug][0]{
     }
   },
   "products": coalesce(products[]->slug.current, []),
+  "gallery": coalesce(gallery[]{
+    "url": asset->url, alt,
+    "lqip": asset->metadata.lqip,
+    "width": asset->metadata.dimensions.width,
+    "height": asset->metadata.dimensions.height
+  }, []),
+  "related": coalesce(relatedPosts[]->{ ${postSummary} }, []),
   ${seo}
 }`;
 
-export const categoriesQuery = groq`*[_type == "category"] | order(order asc, title asc){ title, "slug": slug.current }`;
+export const featuredPostQuery = groq`*[_type == "post" && defined(slug.current) && featured == true] | order(publishedAt desc)[0]{ ${postSummary} }`;
+
+export const categoriesQuery = groq`*[_type == "category"] | order(order asc, title asc){ title, "slug": slug.current, description }`;
 
 export const testimonialsQuery = groq`*[_type == "testimonial"] | order(_createdAt desc){ _id, quote, name, role, company }`;
 
