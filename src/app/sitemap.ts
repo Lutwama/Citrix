@@ -16,6 +16,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...projects.map((s) => url(`/portfolio/${s}`, 0.6)),
     url("/about", 0.7),
     url("/contact", 0.8),
+    url("/enquire", 0.8),
+    ...services.map((s) => url(`/enquire/${s}`, 0.7)),
     url("/blog", 0.6),
     ...posts.map((s) => url(`/blog/${s}`, 0.5)),
   ];

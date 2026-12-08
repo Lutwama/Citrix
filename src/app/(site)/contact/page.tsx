@@ -2,7 +2,7 @@ import { Box, Flex, Grid, Heading, Link, Stack, Text } from "@chakra-ui/react";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { Suspense } from "react";
 import { FaWhatsapp } from "react-icons/fa6";
-import { QuoteForm } from "@/components/forms/quote-form";
+import { EnquiryFormFromQuery } from "@/components/forms/enquiry-form-from-query";
 import { PageHero } from "@/components/sections/misc-sections";
 import { Section } from "@/components/ui/primitives";
 import { getProducts, getServices, getSettings } from "@/lib/data";
@@ -12,7 +12,7 @@ import { DEFAULT_WA_MESSAGE, telLink, whatsappLink } from "@/lib/whatsapp";
 export const metadata = pageMetadata({
   title: "Contact & Get a Quote",
   description:
-    "Request a quote for print, design, branding, web or events. Call, WhatsApp or visit Citrix Solutions in Kampala.",
+    "Request a quote for printing, design, branding, signage, websites, events, photography and video, or IT support. Call, WhatsApp or visit Citrix Solutions in Kampala.",
   path: "/contact",
 });
 
@@ -54,13 +54,12 @@ export default async function ContactPage() {
               Request a quote
             </Heading>
             <Text color="fg.muted" mb={8}>
-              Three quick steps. No obligation.
+              Three short steps. No obligation. You&apos;ll get a reference number straight away.
             </Text>
             <Suspense>
-              <QuoteForm
-                services={services}
+              <EnquiryFormFromQuery
+                services={services.map(({ slug, title, icon }) => ({ slug, title, icon }))}
                 products={products.map(({ service, slug, title }) => ({ service, slug, title }))}
-                whatsapp={settings.whatsapp}
               />
             </Suspense>
           </Box>
