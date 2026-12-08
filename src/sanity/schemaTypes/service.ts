@@ -22,6 +22,7 @@ export const service = defineType({
           "calendar-check",
           "megaphone",
           "camera",
+          "laptop",
           "package",
         ],
       },

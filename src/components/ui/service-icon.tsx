@@ -2,6 +2,7 @@ import {
   CalendarCheck,
   Hammer,
   Camera,
+  Laptop,
   Megaphone,
   MonitorSmartphone,
   Package,
@@ -22,6 +23,7 @@ const ICONS = {
   hammer: Hammer,
   megaphone: Megaphone,
   camera: Camera,
+  laptop: Laptop,
   package: Package,
 } as const;
 

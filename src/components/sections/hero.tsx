@@ -9,7 +9,17 @@ import { LaptopMockup } from "@/components/sections/laptop-mockup";
 import { BillboardSplash } from "@/components/ui/primitives";
 import { DEFAULT_WA_MESSAGE, whatsappLink } from "@/lib/whatsapp";
 
-const SERVICES = ["Print", "Graphic Design", "Branding", "Fabrication", "Web Design", "Events"];
+// Short labels for the eight service categories.
+const SERVICES = [
+  "Printing",
+  "Graphic Design",
+  "Branding",
+  "Signage & Fabrication",
+  "Web & Digital",
+  "Events",
+  "Photo & Video",
+  "IT Support",
+];
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Hero({ whatsapp }: { whatsapp: string }) {
@@ -64,8 +74,9 @@ export function Hero({ whatsapp }: { whatsapp: string }) {
               transition={{ duration: 0.7, delay: 0.2, ease }}
             >
               <Text textStyle="lead" color="whiteAlpha.900" maxW="xl">
-                From the first sketch to the final print, the website launch and the big event — Citrix Solutions is
-                Kampala&apos;s one-stop creative partner for brands that want to grow.
+                From the first sketch to the final print, the website launch, the big event and the IT that keeps you
+                running — Citrix Solutions is Kampala&apos;s integrated creative, technology and business solutions
+                partner.
               </Text>
             </motion.div>
 

@@ -30,7 +30,7 @@ export default async function HomePage() {
         <SectionHeading
           eyebrow="What we do"
           title="Everything your brand needs, under one roof."
-          description="Six disciplines, one team. We connect strategy, design, production and experience so your brand shows up consistently everywhere."
+          description={`${services.length} integrated service categories, one team. We bring creative thinking, technical expertise and practical execution together so your brand shows up consistently everywhere.`}
         />
         <ServicesGrid services={services} />
       </Section>
@@ -45,7 +45,7 @@ export default async function HomePage() {
               <SectionHeading
                 eyebrow="Featured work"
                 title="Brands we've helped grow."
-                description="A selection of recent projects across print, identity, digital and events."
+                description="A selection of recent projects across our service categories."
               />
             }
           />

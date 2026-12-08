@@ -1,6 +1,6 @@
 # Citrix Solutions Ltd — Website
 
-Marketing site for **Citrix Solutions Ltd** (Kampala), covering print, graphic design, branding, web design and event management.
+Marketing site for **Citrix Solutions Ltd** (Kampala), an integrated creative, technology and business solutions company with eight service categories: printing, graphic design, branding & corporate identity, signage & fabrication, web design & digital solutions, event management, photography/videography & media production, and IT solutions & technical support.
 The brand guide is in [`docs/citrix.pdf`](docs/citrix.pdf).
 
 **Stack:**
@@ -64,7 +64,9 @@ Use the text styles `display`, `h1`, `h2`, `h3`, `eyebrow` and `lead` rather tha
    - **Projection:** `{_type}`
    - **Secret:** the value of `SANITY_REVALIDATE_SECRET`
 
-Service `slug`s must match what pages link to. The defaults are `print`, `graphic-design`, `branding`, `web-design` and `event-management`.
+Service `slug`s must match what pages link to. The defaults are `print`, `graphic-design`, `branding`, `fabrication`, `web-design`, `event-management`, `media-production` and `it-solutions`.
+
+A service defined in `src/content/fallback.ts` but not yet published in Sanity is still shown (after the Studio's services), so new categories go live with the code. To copy the eight-category structure into Sanity, run `pnpm upgrade:services` for a dry run, then `pnpm upgrade:services --apply` (needs `SANITY_API_WRITE_TOKEN`). The stat about the number of services is always set from the real count.
 
 ## Deploying to Vercel
 
@@ -80,3 +82,4 @@ Service `slug`s must match what pages link to. The defaults are `print`, `graphi
 - `pnpm start`: serve the production build
 - `pnpm lint`: ESLint
 - `pnpm typecheck`: TypeScript check
+- `pnpm upgrade:services [--apply]`: bring the Sanity services and site settings in line with the eight categories

@@ -33,7 +33,7 @@ import { telLink, whatsappLink } from "@/lib/whatsapp";
 export const metadata = pageMetadata({
   title: "About Us",
   description:
-    "Meet Citrix Solutions — a Kampala creative team delivering print, design, branding, web and events under one roof.",
+    "Citrix Solutions Ltd is a Kampala-based integrated creative, technology and business solutions company with eight service categories under one roof.",
   path: "/about",
 });
 
@@ -41,7 +41,7 @@ const VALUES = [
   {
     icon: Layers,
     title: "Integrated",
-    text: "Print, design, digital and events working together — one team, one consistent brand.",
+    text: "Creative, digital, media and technical services working together — one team, one consistent brand.",
   },
   {
     icon: Lightbulb,
@@ -64,7 +64,7 @@ const REASONS = [
   {
     icon: UserRound,
     title: "One point of contact",
-    text: "One team handles your design, print, website and event, so nothing gets lost between suppliers.",
+    text: "One team handles your design, print, signage, website, events, media and IT support, so nothing gets lost between suppliers.",
   },
   {
     icon: BadgeCheck,
@@ -158,18 +158,24 @@ export default async function AboutPage() {
             <SectionHeading eyebrow="Our story" title="Integrated solutions for modern brand growth." />
             <Stack gap={5} color="fg.muted" fontSize="lg" lineHeight="1.8">
               <Text>
-                Citrix Solutions was founded in Kampala in 2025 with a simple observation: growing businesses were
-                juggling a printer, a designer, a web developer and an events company — and their brand was getting lost
-                in between.
+                Citrix Solutions Ltd is a Kampala-based integrated creative, technology and business solutions company
+                helping businesses, institutions and organisations build, grow and stand out.
               </Text>
               <Text>
-                So we brought it all under one roof. Today our team of designers, print specialists, developers and
-                event planners work side by side, giving every client a single point of contact and a brand that looks
-                the same on a business card, a billboard, a website and a stage.
+                We provide printing, graphic design, corporate branding, signage fabrication and installation, website
+                development, digital solutions, event management, photography, videography, media production and IT
+                technical support.
               </Text>
               <Text>
-                From our office on Nkrumah Road in the heart of Kampala, we work with start-ups, established businesses,
-                NGOs and institutions across Uganda.
+                Our integrated approach brings creative thinking, technical expertise and practical execution together,
+                giving clients one dependable partner from concept to completion.
+              </Text>
+              <Text>
+                We were founded in Kampala in 2025 with a simple observation: growing businesses were juggling a
+                printer, a designer, a sign maker, a web developer, an events company, a photographer and an IT
+                technician — and their brand was getting lost in between. So we brought it all under one roof. From our
+                office on Nkrumah Road in the heart of Kampala, we work with start-ups, established businesses, NGOs and
+                institutions across Uganda.
               </Text>
             </Stack>
           </Box>
@@ -201,7 +207,7 @@ export default async function AboutPage() {
             {
               icon: Target,
               title: "Our mission",
-              text: "To give every business, from start-up to institution, one dependable partner for the print, design, digital and events that build its brand.",
+              text: "To give every business, from start-up to institution, one dependable partner for the creative, digital, media and technical services that build and support its brand.",
             },
             {
               icon: Compass,
@@ -246,7 +252,7 @@ export default async function AboutPage() {
         <SectionHeading
           eyebrow="What we do"
           title="Everything your brand needs, under one roof."
-          description="Six disciplines, one team. Explore each service to see products, options and prices."
+          description={`${services.length} integrated service categories, one team. Explore each service to see what's included and how to get a quote.`}
         />
         <ServicesGrid services={services} />
       </Section>

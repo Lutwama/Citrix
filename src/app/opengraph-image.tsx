@@ -33,7 +33,7 @@ export default function OpengraphImage() {
         Integrated Solutions for Modern Brand Growth
       </div>
       <div style={{ marginTop: 24, fontSize: 28, color: "#BAE4F0" }}>
-        Print · Design · Branding · Fabrication · Web · Events — Kampala, Uganda
+        Print · Design · Branding · Signage · Web · Events · Media · IT — Kampala, Uganda
       </div>
     </div>,
     size,

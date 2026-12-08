@@ -50,7 +50,8 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: "stats",
-      description: "Numbers shown on the home page stats band",
+      description:
+        "Numbers shown on the home page stats band. A stat whose label mentions services is updated automatically to the number of published service categories.",
       type: "array",
       of: [
         defineArrayMember({

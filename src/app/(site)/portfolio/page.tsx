@@ -13,11 +13,12 @@ import { clients } from "@/content/clients";
 import { services as fallbackServices } from "@/content/fallback";
 import { getProductsByService, getProject, getProjects, getServices, getSettings, getTestimonials } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
+import { shortServiceLabel } from "@/lib/service-labels";
 
 export const metadata = pageMetadata({
   title: "Portfolio",
   description:
-    "Selected print, branding, design, fabrication, web and event projects by Citrix Solutions for brands across Uganda.",
+    "Printing, graphic design, branding, signage, web and event projects by Citrix Solutions for businesses and institutions across Uganda.",
   path: "/portfolio",
 });
 
@@ -58,7 +59,7 @@ export default async function PortfolioPage() {
     getTestimonials(),
     getProductsByService("fabrication"),
   ]);
-  const filters = services.map((s) => ({ label: s.title, value: s.slug }));
+  const filters = services.map((s) => ({ label: shortServiceLabel(s), value: s.slug }));
   const featured = initial.items[0] ? await getProject(initial.items[0].slug) : null;
 
   return (
@@ -66,7 +67,7 @@ export default async function PortfolioPage() {
       <PageHero
         eyebrow="Portfolio"
         title="Work that moves brands forward."
-        description="Identity systems, print campaigns, signs and structures, websites and events — designed and built for ambitious businesses across Uganda."
+        description="Print, design, branding, signage, websites, events, media and IT work for businesses and institutions across Uganda. Browse by service category."
       >
         <HStack gap={3} flexWrap="wrap" pt={2}>
           {services.map((s) => (
@@ -80,7 +81,7 @@ export default async function PortfolioPage() {
               borderColor="whiteAlpha.500"
               _hover={{ bg: "whiteAlpha.200" }}
             >
-              <NextLink href={`/portfolio?service=${s.slug}#projects`}>{s.title}</NextLink>
+              <NextLink href={`/portfolio?service=${s.slug}#projects`}>{shortServiceLabel(s)}</NextLink>
             </Button>
           ))}
         </HStack>
@@ -178,7 +179,7 @@ export default async function PortfolioPage() {
           <Box>
             <SectionHeading
               dark
-              eyebrow="Fabrication"
+              eyebrow="Signage & Fabrication"
               title="We don't just design it. We build it."
               description="Signs, pylons, plaques, kiosks and display units made and installed by one team, from site survey and permits to switch-on."
             />
@@ -193,7 +194,7 @@ export default async function PortfolioPage() {
               mt={-4}
             >
               <NextLink href="/portfolio?service=fabrication#projects">
-                See fabrication projects <ArrowRight />
+                See signage projects <ArrowRight />
               </NextLink>
             </Button>
           </Box>
@@ -231,7 +232,7 @@ export default async function PortfolioPage() {
         <SectionHeading
           eyebrow="All projects"
           title="Browse by service"
-          description="Filter to see print, branding, design, fabrication, web and event work."
+          description="Filter by service category. Categories without published projects yet will fill up as new work is added."
         />
         {/* nuqs reads search params on the client, so it needs a Suspense boundary on a static page */}
         <Suspense>
@@ -277,7 +278,7 @@ export default async function PortfolioPage() {
         <SectionHeading
           eyebrow="Industries"
           title="Experience across sectors"
-          description="We tailor print, design, fabrication, web and events to how each industry buys and communicates."
+          description="We tailor our services to how each industry buys and communicates."
         />
         <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} gap={6}>
           {INDUSTRIES.map(({ icon: Icon, title, text }, i) => (

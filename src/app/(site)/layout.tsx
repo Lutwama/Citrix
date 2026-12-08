@@ -10,8 +10,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <>
-      <JsonLd data={organizationJsonLd(settings)} />
-      <Header phone={settings.phone} />
+      <JsonLd data={organizationJsonLd(settings, services)} />
+      <Header phone={settings.phone} services={services} />
       <Box as="main" id="main" minH="60vh">
         {children}
       </Box>

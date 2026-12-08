@@ -7,7 +7,8 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Services",
-  description: "Print, graphic design, branding, web design and event management in Kampala — integrated under one roof.",
+  description:
+    "Eight integrated service categories in Kampala: printing, graphic design, branding, signage, web design, events, photography and video, and IT support.",
   path: "/services",
 });
 
@@ -18,9 +19,14 @@ export default async function ServicesPage() {
       <PageHero
         eyebrow="Services"
         title="One partner for every brand touchpoint."
-        description="We bring print, design, digital and live experiences together so your brand looks and feels the same everywhere your customers meet it."
+        description="We bring print, design, signage, digital, events, media production and IT support together so your brand looks and feels the same everywhere your customers meet it."
       />
       <Section tone="mist">
+        <SectionHeading
+          eyebrow={`${services.length} integrated service categories`}
+          title="Choose a service to explore"
+          description="Each page lists what's included, how we work and how to request a quote."
+        />
         <ServicesGrid services={services} />
       </Section>
       <Section>
