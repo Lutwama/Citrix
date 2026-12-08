@@ -9,6 +9,7 @@ import { CtaBand, PageHero, ProcessSteps } from "@/components/sections/misc-sect
 import { Media } from "@/components/ui/media";
 import { Section, SectionHeading } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/reveal";
+import { ServiceIcon } from "@/components/ui/service-icon";
 import { clients } from "@/content/clients";
 import { services as fallbackServices } from "@/content/fallback";
 import { getProductsByService, getProject, getProjects, getServices, getSettings, getTestimonials } from "@/lib/data";
@@ -18,7 +19,7 @@ import { shortServiceLabel } from "@/lib/service-labels";
 export const metadata = pageMetadata({
   title: "Portfolio",
   description:
-    "Printing, graphic design, branding, signage, web and event projects by Citrix Solutions for businesses and institutions across Uganda.",
+    "Printing, graphic design, branding, signage, web, event, photography and IT projects by Citrix Solutions for businesses and institutions across Uganda.",
   path: "/portfolio",
 });
 
@@ -60,6 +61,7 @@ export default async function PortfolioPage() {
     getProductsByService("fabrication"),
   ]);
   const filters = services.map((s) => ({ label: shortServiceLabel(s), value: s.slug }));
+  const counts = await Promise.all(services.map((s) => getProjects({ service: s.slug, limit: 1 }).then((r) => r.total)));
   const featured = initial.items[0] ? await getProject(initial.items[0].slug) : null;
 
   return (
@@ -67,25 +69,90 @@ export default async function PortfolioPage() {
       <PageHero
         eyebrow="Portfolio"
         title="Work that moves brands forward."
-        description="Print, design, branding, signage, websites, events, media and IT work for businesses and institutions across Uganda. Browse by service category."
+        description="From identity and print to signage, websites, events, media and IT, see how we help businesses and institutions across Uganda build, grow and stand out."
       >
         <HStack gap={3} flexWrap="wrap" pt={2}>
-          {services.map((s) => (
-            <Button
-              key={s.slug}
-              asChild
-              size="sm"
-              rounded="full"
-              variant="outline"
-              color="white"
-              borderColor="whiteAlpha.500"
-              _hover={{ bg: "whiteAlpha.200" }}
-            >
-              <NextLink href={`/portfolio?service=${s.slug}#projects`}>{shortServiceLabel(s)}</NextLink>
-            </Button>
-          ))}
+          <Button asChild size="lg" rounded="full" bg="white" color="brand.blue" _hover={{ bg: "brand.ice" }} px={7}>
+            <NextLink href="/contact">
+              Start your project <ArrowRight />
+            </NextLink>
+          </Button>
+          <Button
+            asChild
+            size="lg"
+            rounded="full"
+            variant="outline"
+            color="white"
+            borderColor="whiteAlpha.500"
+            _hover={{ bg: "whiteAlpha.200" }}
+            px={7}
+          >
+            <NextLink href="#projects">Browse all projects</NextLink>
+          </Button>
         </HStack>
       </PageHero>
+
+      <Section tone="mist" py={{ base: 12, md: 16 }}>
+        <SectionHeading
+          eyebrow={`${services.length} service categories`}
+          title="Browse our work by service"
+          description="One team for every part of your brand. Projects marked Sample show the kind of work we deliver while real photos are added."
+        />
+        <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={4}>
+          {services.map((s, i) => (
+            <Reveal key={s.slug} delay={(i % 4) * 0.05} style={{ height: "100%" }}>
+              <LinkBox
+                as="article"
+                role="group"
+                h="full"
+                p={5}
+                rounded="card"
+                bg="surface"
+                borderWidth="1px"
+                borderColor="line"
+                transition="all 0.25s"
+                _hover={{
+                  transform: "translateY(-3px)",
+                  borderColor: "brand.ice",
+                  boxShadow: "0 16px 32px -20px rgba(0,78,155,0.4)",
+                }}
+              >
+                <HStack gap={4} alignItems="flex-start">
+                  <Box
+                    display="grid"
+                    placeItems="center"
+                    boxSize={11}
+                    rounded="xl"
+                    bg="surface.mist"
+                    color="heading"
+                    flexShrink={0}
+                    _groupHover={{ bg: "brand.blue", color: "white" }}
+                    transition="all 0.25s"
+                  >
+                    <ServiceIcon name={s.icon} size={20} />
+                  </Box>
+                  <Box>
+                    <Heading as="h3" fontSize="md" fontFamily="heading" fontWeight="700" color="heading" mb={1}>
+                      <LinkOverlay asChild>
+                        <NextLink href={`/portfolio?service=${s.slug}#projects`}>{s.title}</NextLink>
+                      </LinkOverlay>
+                    </Heading>
+                    <Text
+                      fontSize="xs"
+                      fontWeight="700"
+                      color="brand.cyan"
+                      textTransform="uppercase"
+                      letterSpacing="0.08em"
+                    >
+                      {counts[i]} {counts[i] === 1 ? "project" : "projects"}
+                    </Text>
+                  </Box>
+                </HStack>
+              </LinkBox>
+            </Reveal>
+          ))}
+        </SimpleGrid>
+      </Section>
 
       {featured && (
         <Section>

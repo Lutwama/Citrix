@@ -85,7 +85,9 @@ export type ProjectArtKind =
   | "campaign"
   | "pylon"
   | "lightbox"
-  | "plaque";
+  | "plaque"
+  | "camera"
+  | "network";
 
 export type ProjectSummary = {
   _id: string;
@@ -98,6 +100,7 @@ export type ProjectSummary = {
   art?: ProjectArtKind;
   sample?: boolean; // placeholder content, labelled on the site until replaced
   services: { title: string; slug: string }[];
+  tags?: string[];
 };
 
 export type Project = ProjectSummary & {
@@ -112,6 +115,8 @@ export type Project = ProjectSummary & {
   testimonial?: { quote: string; name: string; role?: string } | null;
   gallery: NonNullable<SanityImage>[];
   galleryArt?: ProjectArtKind[];
+  completedAt?: string; // ISO date, e.g. 2026-10-15
+  description?: PortableText; // full project write-up (Sanity only)
   seo: Seo;
 };
 
@@ -124,9 +129,11 @@ export type PostSummary = {
   cover: SanityImage;
   art?: ProjectArtKind; // illustration shown when there's no cover photo
   category?: { title: string; slug: string } | null;
-  author?: { name: string } | null;
+  author?: Author | null;
   readingMinutes?: number;
 };
+
+export type Author = { name: string; role?: string; bio?: string; photo?: SanityImage };
 
 // Structured article content for the local fallback (Sanity posts use `body`).
 export type ArticleBlock =
@@ -142,10 +149,12 @@ export type Post = PostSummary & {
   paragraphs?: string[]; // fallback content only
   content?: ArticleBlock[]; // fallback content only
   products?: string[]; // product slugs promoted at the end of the article
+  gallery?: NonNullable<SanityImage>[]; // extra photos shown after the article
+  related?: PostSummary[]; // articles picked in the Studio, shown before automatic ones
   seo: Seo;
 };
 
-export type Category = { title: string; slug: string };
+export type Category = { title: string; slug: string; description?: string };
 
 export type Testimonial = {
   _id: string;

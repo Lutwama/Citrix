@@ -13,18 +13,25 @@ import {
   Wrap,
 } from "@chakra-ui/react";
 import { ArrowLeft, ArrowRight, CircleCheck, Info, Quote } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa6";
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
+import { RichText } from "@/components/blog/rich-text";
 import { Gallery } from "@/components/portfolio/gallery";
 import { ProjectArt } from "@/components/portfolio/project-art";
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { CtaBand } from "@/components/sections/misc-sections";
+import { ServiceCard } from "@/components/sections/services-grid";
 import { Media } from "@/components/ui/media";
 import { Section, SectionHeading } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/reveal";
-import { getAllSlugs, getProducts, getProject, getProjects, getSettings } from "@/lib/data";
-import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
+import { getAllSlugs, getProducts, getProject, getProjects, getServices, getSettings } from "@/lib/data";
+import { breadcrumbJsonLd, JsonLd, pageMetadata, siteUrl } from "@/lib/seo";
+import { whatsappLink } from "@/lib/whatsapp";
+
+const monthYear = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -50,7 +57,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const [project, settings, catalogue] = await Promise.all([getProject(slug), getSettings(), getProducts()]);
+  const [project, settings, catalogue, allServices] = await Promise.all([
+    getProject(slug),
+    getSettings(),
+    getProducts(),
+    getServices(),
+  ]);
   if (!project) notFound();
 
   const primaryService = project.services[0]?.slug ?? "";
@@ -59,12 +71,16 @@ export default async function ProjectPage({ params }: Props) {
     .slice(0, 3);
   const productsUsed = project.products.map((s) => catalogue.find((p) => p.slug === s)).filter((p) => p != null);
   const label = project.client ?? project.title;
+  const relatedServices = project.services
+    .map((s) => allServices.find((x) => x.slug === s.slug))
+    .filter((s) => s != null);
+  const tags = project.tags ?? [];
 
   const facts = [
     ["Client", project.client],
     ["Industry", project.industry],
     ["Location", project.location],
-    ["Year", project.year],
+    project.completedAt ? ["Completed", monthYear(project.completedAt)] : ["Year", project.year],
     ["Timeline", project.duration],
   ].filter(([, v]) => v) as [string, string][];
 
@@ -76,6 +92,20 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "CreativeWork",
+          name: project.title,
+          ...(project.excerpt ? { description: project.excerpt } : {}),
+          url: `${siteUrl}/portfolio/${slug}`,
+          creator: { "@id": `${siteUrl}/#organization` },
+          ...(project.cover?.url ? { image: project.cover.url } : {}),
+          ...(project.completedAt ? { dateCreated: project.completedAt } : {}),
+          ...(tags.length ? { keywords: tags.join(", ") } : {}),
+          about: project.services.map((s) => s.title),
+        }}
+      />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -129,6 +159,27 @@ export default async function ProjectPage({ params }: Props) {
               <Text textStyle="lead" color="fg.muted">
                 {project.excerpt}
               </Text>
+            )}
+            {tags.length > 0 && (
+              <Wrap gap={2}>
+                {tags.map((t) => (
+                  <Box
+                    key={t}
+                    as="span"
+                    px={3}
+                    py={1}
+                    rounded="full"
+                    bg="surface"
+                    borderWidth="1px"
+                    borderColor="brand.ice"
+                    color="accent"
+                    fontSize="sm"
+                    fontWeight="600"
+                  >
+                    {t}
+                  </Box>
+                ))}
+              </Wrap>
             )}
           </Stack>
           {facts.length > 0 && (
@@ -185,6 +236,15 @@ export default async function ProjectPage({ params }: Props) {
               </Reveal>
             ))}
           </SimpleGrid>
+        )}
+
+        {project.description && project.description.length > 0 && (
+          <Box maxW="3xl" mb={20} color="fg.muted" fontSize="lg">
+            <Heading as="h2" textStyle="h3" color="heading" mb={5}>
+              About the project
+            </Heading>
+            <RichText value={project.description} />
+          </Box>
         )}
 
         {(project.deliverables.length > 0 || productsUsed.length > 0) && (
@@ -280,6 +340,54 @@ export default async function ProjectPage({ params }: Props) {
               {project.testimonial.name}
               {project.testimonial.role ? ` · ${project.testimonial.role}` : ""}
             </Text>
+          </Stack>
+        </Section>
+      )}
+
+      {relatedServices.length > 0 && (
+        <Section>
+          <SectionHeading
+            eyebrow="Related services"
+            title="The services behind this project"
+            description="See what's included in each service and how to get a quote."
+          />
+          <SimpleGrid columns={{ base: 1, md: 2, xl: 4 }} gap={6}>
+            {relatedServices.map((s) => (
+              <ServiceCard key={s.slug} service={s} />
+            ))}
+          </SimpleGrid>
+          <Stack
+            direction={{ base: "column", md: "row" }}
+            justify="space-between"
+            align={{ base: "flex-start", md: "center" }}
+            gap={5}
+            mt={12}
+            p={{ base: 6, md: 8 }}
+            rounded="card"
+            bg="surface.mist"
+          >
+            <Box>
+              <Heading as="h2" textStyle="h3" color="heading" mb={1}>
+                Start a similar project
+              </Heading>
+              <Text color="fg.muted">Tell us what you have in mind and we&apos;ll reply within one business day.</Text>
+            </Box>
+            <HStack gap={3} flexWrap="wrap">
+              <Button asChild colorPalette="brand" rounded="full" size="lg" px={7}>
+                <NextLink href={`/contact${primaryService ? `?service=${primaryService}` : ""}`}>
+                  Discuss your project <ArrowRight />
+                </NextLink>
+              </Button>
+              <Button asChild rounded="full" size="lg" bg="#25D366" color="white" _hover={{ bg: "#1EBE5A" }} px={7}>
+                <a
+                  href={whatsappLink(settings.whatsapp, `Hello Citrix! I saw "${project.title}" and would like something similar.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <FaWhatsapp /> WhatsApp us
+                </a>
+              </Button>
+            </HStack>
           </Stack>
         </Section>
       )}

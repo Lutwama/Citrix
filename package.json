@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "import:content": "sanity exec scripts/import-content.ts",
     "photos": "sanity exec scripts/photos.ts --",
-    "upgrade:services": "sanity exec scripts/upgrade-services.ts --"
+    "upgrade:services": "sanity exec scripts/upgrade-services.ts --",
+    "phase2:content": "sanity exec scripts/phase2-content.ts --"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.37.0",

@@ -1,12 +1,15 @@
-import { Box, Grid, Heading, HStack, LinkBox, LinkOverlay, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Grid, Heading, HStack, LinkBox, LinkOverlay, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import {
   ArrowRight,
   CalendarCheck,
+  Camera,
   Hammer,
+  Laptop,
   MonitorSmartphone,
   PenTool,
   Printer,
   Sparkles,
+  TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 import NextLink from "next/link";
@@ -17,39 +20,68 @@ import { CtaBand, PageHero } from "@/components/sections/misc-sections";
 import { Media } from "@/components/ui/media";
 import { Section, SectionHeading } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/reveal";
-import { getCategories, getPosts, getSettings } from "@/lib/data";
+import { getCategories, getFeaturedPost, getPosts, getSettings } from "@/lib/data";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Insights",
   description:
-    "Practical guides on printing, branding, design, fabrication, websites and events from the Citrix Solutions team in Kampala.",
+    "Practical guides on printing, design, branding, signage, websites, events, photography, IT and business growth from Citrix Solutions in Kampala.",
   path: "/blog",
 });
 
+// Icon and fallback line per topic slug. The line written in the Studio
+// (Category → Description) takes priority.
 const TOPICS: Record<string, { icon: LucideIcon; text: string }> = {
   print: { icon: Printer, text: "Paper, finishes, file preparation and choosing the right print." },
-  branding: { icon: Sparkles, text: "Logos, identity systems and keeping your brand consistent." },
   design: { icon: PenTool, text: "Company profiles, social media and design that sells." },
-  fabrication: { icon: Hammer, text: "Shop signs, light boxes, pylons and the materials behind them." },
-  web: { icon: MonitorSmartphone, text: "Fast websites, domains, email and selling online." },
-  events: { icon: CalendarCheck, text: "Launches, conferences and exhibition stands that work." },
+  branding: { icon: Sparkles, text: "Logos, identity systems and keeping your brand consistent." },
+  fabrication: { icon: Hammer, text: "Shop signs, light boxes, billboards and the materials behind them." },
+  web: { icon: MonitorSmartphone, text: "Websites, payments, speed and taking your business online." },
+  events: { icon: CalendarCheck, text: "Launches, conferences and exhibitions that promote your business." },
+  photography: { icon: Camera, text: "Photos and video that show your business at its best." },
+  it: { icon: Laptop, text: "Computers, networks and support that keep your team working." },
+  "business-growth": { icon: TrendingUp, text: "Marketing basics and planning for a growing business." },
 };
 
 export default async function BlogPage() {
-  const [initial, categories, settings] = await Promise.all([getPosts(), getCategories(), getSettings()]);
+  const [initial, categories, settings, featured] = await Promise.all([
+    getPosts(),
+    getCategories(),
+    getSettings(),
+    getFeaturedPost(),
+  ]);
   const counts = await Promise.all(
     categories.map((c) => getPosts({ category: c.slug, limit: 1 }).then((r) => r.total)),
   );
-  const featured = initial.items[0];
 
   return (
     <>
       <PageHero
         eyebrow="Insights"
         title="Practical guides for growing brands."
-        description="Straight answers on printing, branding, design, fabrication, websites and events from our team in Kampala."
-      />
+        description="Straight answers on printing, design, branding, signage, websites, events, photography, IT and growing your business, from our team in Kampala."
+      >
+        <HStack gap={3} flexWrap="wrap" pt={2}>
+          <Button asChild size="lg" rounded="full" bg="white" color="brand.blue" _hover={{ bg: "brand.ice" }} px={7}>
+            <NextLink href="#articles">
+              Browse all articles <ArrowRight />
+            </NextLink>
+          </Button>
+          <Button
+            asChild
+            size="lg"
+            rounded="full"
+            variant="outline"
+            color="white"
+            borderColor="whiteAlpha.500"
+            _hover={{ bg: "whiteAlpha.200" }}
+            px={7}
+          >
+            <NextLink href="/services">Explore our services</NextLink>
+          </Button>
+        </HStack>
+      </PageHero>
 
       {featured && (
         <Section>
@@ -71,7 +103,7 @@ export default async function BlogPage() {
                 </Box>
                 <Stack gap={4}>
                   <Text textStyle="eyebrow" color="brand.cyan">
-                    Latest guide
+                    Featured article
                   </Text>
                   <Heading
                     as="h2"
@@ -113,7 +145,7 @@ export default async function BlogPage() {
                     _groupHover={{ gap: 3 }}
                     transition="gap 0.2s"
                   >
-                    Read the guide <ArrowRight size={18} />
+                    Read the article <ArrowRight size={18} />
                   </Text>
                 </Stack>
               </Grid>
@@ -124,7 +156,7 @@ export default async function BlogPage() {
 
       <Section tone="mist" pt={{ base: 12, md: 16 }}>
         <SectionHeading eyebrow="Browse by topic" title="Guides for every part of your brand" />
-        <SimpleGrid columns={{ base: 1, sm: 2, md: 3, xl: 6 }} gap={4}>
+        <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} gap={4}>
           {categories.map((c, i) => {
             const topic = TOPICS[c.slug];
             const Icon = topic?.icon ?? Sparkles;
@@ -165,7 +197,7 @@ export default async function BlogPage() {
                     </LinkOverlay>
                   </Heading>
                   <Text fontSize="sm" color="fg.muted" mb={3}>
-                    {topic?.text}
+                    {c.description || topic?.text}
                   </Text>
                   <Text
                     fontSize="xs"
@@ -184,7 +216,11 @@ export default async function BlogPage() {
       </Section>
 
       <Section id="articles">
-        <SectionHeading eyebrow="All articles" title="Latest insights" />
+        <SectionHeading
+          eyebrow="All articles"
+          title="Latest insights"
+          description="Search by keyword or pick a topic."
+        />
         <Suspense>
           <PostFeed initial={initial} filters={categories.map((c) => ({ label: c.title, value: c.slug }))} />
         </Suspense>

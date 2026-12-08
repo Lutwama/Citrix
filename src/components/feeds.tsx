@@ -30,6 +30,7 @@ export function PostFeed({ initial, filters }: { initial: Paged<PostSummary>; fi
       initial={initial}
       initialFilter=""
       emptyLabel="No articles in this category yet."
+      search={{ placeholder: "Search articles, e.g. signage, website, photography" }}
       renderItem={(p) => <PostCard post={p} />}
     />
   );

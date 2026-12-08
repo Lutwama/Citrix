@@ -14,6 +14,8 @@ export const artKinds = [
   { title: "Pylon", value: "pylon" },
   { title: "Light box", value: "lightbox" },
   { title: "Plaque", value: "plaque" },
+  { title: "Photo & video shoot", value: "camera" },
+  { title: "IT & networking", value: "network" },
 ];
 
 export const artField = (description: string) =>

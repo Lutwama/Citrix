@@ -83,3 +83,6 @@ A service defined in `src/content/fallback.ts` but not yet published in Sanity i
 - `pnpm lint`: ESLint
 - `pnpm typecheck`: TypeScript check
 - `pnpm upgrade:services [--apply]`: bring the Sanity services and site settings in line with the eight categories
+- `pnpm phase2:content [--apply]`: add the Insights topics, new articles and demonstration portfolio projects to Sanity
+
+How to add articles and portfolio projects in the Studio: [docs/content-guide.md](docs/content-guide.md).

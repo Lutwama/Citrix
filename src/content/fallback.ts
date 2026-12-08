@@ -463,6 +463,97 @@ type SampleProject = Omit<Project, "_id" | "services" | "cover" | "gallery" | "s
 
 const sampleProjects: SampleProject[] = [
   {
+    title: "Corporate headshots and office photo library",
+    slug: "corporate-photo-library",
+    client: "Professional services firm",
+    industry: "Legal & professional services",
+    location: "Kampala",
+    year: "2026",
+    duration: "1-day shoot, 1 week of editing",
+    art: "camera",
+    galleryArt: ["camera", "web", "social"],
+    services: ["media-production"],
+    tags: ["Headshots", "Office photography", "Photo library"],
+    excerpt: "Consistent team headshots and a library of office and meeting photos for the website, profiles and social media.",
+    challenge:
+      "The firm's website and company profile used mismatched phone photos of the team, and there were no images of the office or of the team at work to use in proposals and social media.",
+    solution:
+      "We planned a one-day shoot at the office with a portable studio for headshots on a consistent background, then photographed meeting rooms, reception and the team at work. Every image was edited to the same colour and style and delivered in website, social media and print sizes.",
+    result:
+      "A matching set of headshots and a library of genuine office images that the firm can use across its website, proposals and social media.",
+    deliverables: ["Team headshots", "Office and reception photos", "Team-at-work photos", "Web, social and print sizes"],
+    products: [],
+    testimonial: null,
+  },
+  {
+    title: "Product launch video and social media clips",
+    slug: "product-launch-video",
+    client: "Consumer goods brand",
+    industry: "FMCG",
+    location: "Kampala",
+    year: "2026",
+    duration: "3 weeks",
+    art: "camera",
+    galleryArt: ["camera", "event", "social"],
+    services: ["media-production", "event-management"],
+    tags: ["Video production", "Product launch", "Social media"],
+    excerpt: "A launch-day film, a live stream of the event and short vertical clips for social media, all from one production.",
+    challenge:
+      "The brand wanted its product launch to reach customers beyond the guests in the room, and needed content to keep promoting the product in the weeks after the event.",
+    solution:
+      "We scripted a short product film, filmed the launch with two cameras, streamed the speeches live, and captured interviews and product close-ups. From the footage we edited a main film, a highlights video and a set of captioned vertical clips for social media.",
+    result:
+      "One production that covered the launch live and supplied ready-made video content for the campaign that followed.",
+    deliverables: ["Product film", "Event live stream", "Highlights video", "Captioned social clips", "Still frames"],
+    products: [],
+    testimonial: null,
+  },
+  {
+    title: "Office network and workstation setup",
+    slug: "office-network-setup",
+    client: "NGO country office",
+    industry: "NGO & development",
+    location: "Kampala",
+    year: "2026",
+    duration: "2 weeks",
+    art: "network",
+    galleryArt: ["network", "web"],
+    services: ["it-solutions"],
+    tags: ["Networking", "Workstations", "Wi-Fi", "Backups"],
+    excerpt: "A structured network, reliable Wi-Fi and standard workstation setups for an office moving to new premises.",
+    challenge:
+      "The office was moving to a larger floor. Its old network was a single router with long cables across the floor, Wi-Fi did not reach the meeting rooms, and every computer was set up differently.",
+    solution:
+      "We surveyed the new space, installed structured cabling to fixed desks and printers, placed access points for full Wi-Fi coverage with a separate guest network, and set up every workstation with the same software, security settings, shared folders and automatic backups. Key equipment was connected to UPS units.",
+    result:
+      "A tidy, documented network with coverage in every room and computers that are quicker to support and easier to keep secure.",
+    deliverables: ["Site survey", "Structured cabling", "Wi-Fi access points", "Guest network", "Workstation setup", "Backups and UPS"],
+    products: [],
+    testimonial: null,
+  },
+  {
+    title: "School computer lab maintenance",
+    slug: "computer-lab-maintenance",
+    client: "Secondary school",
+    industry: "Education",
+    location: "Wakiso",
+    year: "2026",
+    duration: "Termly maintenance",
+    art: "network",
+    galleryArt: ["network", "cards"],
+    services: ["it-solutions"],
+    tags: ["Maintenance", "Computer lab", "Troubleshooting"],
+    excerpt: "Repairs, clean-ups and a termly maintenance plan to keep a school's computer lab ready for lessons.",
+    challenge:
+      "Several computers in the lab were too slow to use, some would not start, and the shared printer often failed, so lessons lost time and some students had to share machines.",
+    solution:
+      "We repaired or upgraded the faulty machines, reinstalled licensed software, removed malware, fixed the printer and network, and labelled every computer. A termly maintenance visit now checks updates, storage, antivirus and hardware before each term starts.",
+    result: "A lab where every computer is ready at the start of term, with an inventory and maintenance record the school can follow.",
+    deliverables: ["Hardware repairs and upgrades", "Software reinstall", "Malware removal", "Printer and network fixes", "Termly maintenance plan"],
+    products: [],
+    testimonial: null,
+  },
+  {
     title: "Fuel station pylon and forecourt branding",
     slug: "fuel-station-pylon",
     client: "Independent fuel station",
@@ -823,7 +914,7 @@ export const projects: Project[] = sampleProjects.map(({ services: svcs, ...p },
 }));
 
 // Insights articles live in ./posts.ts.
-export { categories, posts } from "./posts";
+export { author, categories, posts } from "./posts";
 
 // Real client quotes only. Testimonial sections stay hidden while this is empty.
 // Ask the client's permission first, e.g.:

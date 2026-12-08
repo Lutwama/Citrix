@@ -22,6 +22,13 @@ export const category = defineType({
   fields: [
     defineField({ name: "title", type: "string", validation: (r) => r.required() }),
     defineField({ name: "slug", type: "slug", options: { source: "title" }, validation: (r) => r.required() }),
+    defineField({
+      name: "description",
+      type: "text",
+      rows: 2,
+      description: "One line shown on the topic card on the Insights page",
+      validation: (r) => r.max(140),
+    }),
     defineField({ name: "order", type: "number", description: "Position in the Insights filter" }),
   ],
   orderings: [{ title: "Display order", name: "order", by: [{ field: "order", direction: "asc" }] }],
@@ -31,7 +38,24 @@ export const author = defineType({
   name: "author",
   type: "document",
   icon: UserIcon,
-  fields: [defineField({ name: "name", type: "string", validation: (r) => r.required() })],
+  fields: [
+    defineField({ name: "name", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "role", type: "string", description: "e.g. Creative team, Head of IT support" }),
+    defineField({
+      name: "bio",
+      type: "text",
+      rows: 3,
+      description: "A sentence or two shown under articles",
+      validation: (r) => r.max(300),
+    }),
+    defineField({
+      name: "photo",
+      type: "image",
+      options: { hotspot: true },
+      fields: [defineField({ name: "alt", type: "string" })],
+    }),
+  ],
+  preview: { select: { title: "name", subtitle: "role", media: "photo" } },
 });
 
 export const testimonial = defineType({

@@ -49,7 +49,8 @@ const summarizeProject = ({ _id, title, slug, client, year, industry, cover, art
   _id, title, slug, client, year, industry, cover, art, sample, services,
 });
 
-const summarizePost = ({ body: _b, paragraphs: _p, content: _c, products: _pr, seo: _s, ...rest }: Post): PostSummary => rest;
+const summarizePost = ({ body: _b, paragraphs: _p, content: _c, products: _pr, gallery: _g, related: _r, seo: _s, ...rest }: Post): PostSummary =>
+  rest;
 
 // A stat such as "6 · Services under one roof" always shows the real number of
 // service categories, so the count can't drift when services are added.
@@ -147,20 +148,41 @@ export const getProject = cache(async (slug: string): Promise<Project | null> =>
   return sanityFetch(q.projectQuery, { slug }, ["project"]);
 });
 
+// Splits a search into words for GROQ's `match` (each word as a prefix).
+// Punctuation is dropped so a query can't change the meaning of the filter.
+function searchTerms(search: string): string[] {
+  return search
+    .toLowerCase()
+    .replace(/[^\w\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 1)
+    .slice(0, 6)
+    .map((w) => `${w}*`);
+}
+
+function fallbackPostText(p: Post) {
+  const blocks = (p.content ?? []).map((b) => ("text" in b ? b.text : "items" in b ? b.items.join(" ") : b.caption));
+  return [p.title, p.excerpt, p.category?.title, ...blocks].join(" ").toLowerCase();
+}
+
 export async function getPosts({
   category = "",
+  search = "",
   offset = 0,
   limit = PAGE_SIZE,
-}: { category?: string; offset?: number; limit?: number } = {}): Promise<Paged<PostSummary>> {
+}: { category?: string; search?: string; offset?: number; limit?: number } = {}): Promise<Paged<PostSummary>> {
+  const terms = searchTerms(search);
   if (!(await fromSanity("post"))) {
+    const words = terms.map((t) => t.slice(0, -1));
     const all = fallback.posts
       .filter((p) => !category || p.category?.slug === category)
+      .filter((p) => words.every((w) => fallbackPostText(p).includes(w)))
       .map(summarizePost);
     return page(all, offset, limit);
   }
   const res = await sanityFetch<{ items: PostSummary[]; total: number }>(
     q.postsQuery,
-    { category, start: offset, end: offset + limit },
+    { category, terms, start: offset, end: offset + limit },
     ["post"],
   );
   return toPaged(res, offset);
@@ -169,6 +191,15 @@ export async function getPosts({
 export const getPost = cache(async (slug: string): Promise<Post | null> => {
   if (!(await fromSanity("post"))) return fallback.posts.find((p) => p.slug === slug) ?? null;
   return sanityFetch(q.postQuery, { slug }, ["post"]);
+});
+
+// The article switched to Featured in the Studio, otherwise the newest one.
+export const getFeaturedPost = cache(async (): Promise<PostSummary | null> => {
+  if (await fromSanity("post")) {
+    const picked = await sanityFetch<PostSummary | null>(q.featuredPostQuery, {}, ["post"]);
+    if (picked) return picked;
+  }
+  return (await getPosts({ limit: 1 })).items[0] ?? null;
 });
 
 export const getCategories = cache(async (): Promise<Category[]> => {
