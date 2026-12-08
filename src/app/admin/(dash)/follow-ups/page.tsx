@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { completeFollowUpAction } from "@/app/admin/actions";
 import { EmptyState, PageHeader, Panel, TextLink } from "@/components/admin/ui";
-import { fmtDateTime } from "@/lib/format";
+import { bucketByDue, fmtDateTime } from "@/lib/format";
 import { listFollowUps } from "@/lib/server/admin-data";
 
 export const metadata: Metadata = { title: "Follow-ups" };
@@ -11,21 +11,13 @@ export const metadata: Metadata = { title: "Follow-ups" };
 export default async function FollowUpsPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const view = (await searchParams).view === "done" ? "done" : "open";
   const items = await listFollowUps(view);
-  const now = Date.now();
-  const endOfToday = new Date(`${new Date(now + 3 * 3600 * 1000).toISOString().slice(0, 10)}T23:59:59+03:00`).getTime();
+  const due = bucketByDue(items);
   const groups =
     view === "open"
       ? [
-          { title: "Overdue", items: items.filter((f) => new Date(f.due_at).getTime() < now), tone: "orange.400" },
-          {
-            title: "Today",
-            items: items.filter((f) => {
-              const t = new Date(f.due_at).getTime();
-              return t >= now && t <= endOfToday;
-            }),
-            tone: "brand.400",
-          },
-          { title: "Upcoming", items: items.filter((f) => new Date(f.due_at).getTime() > endOfToday), tone: "line" },
+          { title: "Overdue", items: due.overdue, tone: "orange.400" },
+          { title: "Today", items: due.today, tone: "brand.400" },
+          { title: "Upcoming", items: due.upcoming, tone: "line" },
         ]
       : [{ title: "Completed", items, tone: "green.400" }];
 

@@ -107,7 +107,7 @@ export function EnquiryConfirmation({
   return (
     <Html>
       <Head />
-      <Preview>We've received your enquiry {reference}</Preview>
+      <Preview>{`We've received your enquiry ${reference}`}</Preview>
       <Body style={body}>
         <Container style={card}>
           <Header />

@@ -2,14 +2,14 @@ import { Box, HStack, SimpleGrid, Stack, Table, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import { EmptyState, PageHeader, Panel, PriorityBadge, StatTile, StatusBadge, TextLink } from "@/components/admin/ui";
 import { SERVICE_NAMES, type ServiceSlug } from "@/lib/enquiry";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDateTime, isDue } from "@/lib/format";
 import { getOverview, listFollowUps, recentEnquiries } from "@/lib/server/admin-data";
 
 export const metadata: Metadata = { title: "Overview" };
 
 export default async function OverviewPage() {
   const [o, recent, followUps] = await Promise.all([getOverview(), recentEnquiries(8), listFollowUps("open")]);
-  const due = followUps.filter((f) => new Date(f.due_at) <= new Date(Date.now() + 24 * 3600 * 1000)).slice(0, 6);
+  const due = followUps.filter((f) => isDue(f.due_at, 24 * 3600 * 1000)).slice(0, 6);
 
   return (
     <>
@@ -85,12 +85,7 @@ export default async function OverviewPage() {
           ) : (
             <Stack gap={3}>
               {due.map((f) => (
-                <Box
-                  key={f.id}
-                  borderLeftWidth="3px"
-                  borderColor={new Date(f.due_at) < new Date() ? "orange.400" : "brand.300"}
-                  ps={3}
-                >
+                <Box key={f.id} borderLeftWidth="3px" borderColor={isDue(f.due_at) ? "orange.400" : "brand.300"} ps={3}>
                   <Text fontWeight="600" color="ink">
                     {f.note}
                   </Text>

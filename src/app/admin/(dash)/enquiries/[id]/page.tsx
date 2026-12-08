@@ -19,7 +19,7 @@ import {
   TextLink,
 } from "@/components/admin/ui";
 import { CHANNELS, describeDetails, SERVICE_NAMES, type ServiceSlug } from "@/lib/enquiry";
-import { addDays, fileSize, fmtDate, fmtDateTime, kampalaToday, money, whatsappDigits } from "@/lib/format";
+import { addDays, fileSize, fmtDate, fmtDateTime, isDue, kampalaToday, money, whatsappDigits } from "@/lib/format";
 import { getEnquiry } from "@/lib/server/admin-data";
 
 type Props = { params: Promise<{ id: string }> };
@@ -241,7 +241,7 @@ export default async function EnquiryPage({ params }: Props) {
                       <Text color="ink" fontWeight="500">
                         {f.note}
                       </Text>
-                      <Text fontSize="xs" color={new Date(f.due_at) < new Date() ? "orange.600" : "fg.muted"}>
+                      <Text fontSize="xs" color={isDue(f.due_at) ? "orange.600" : "fg.muted"}>
                         Due {fmtDateTime(f.due_at)}
                       </Text>
                     </Box>

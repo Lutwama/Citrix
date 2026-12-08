@@ -59,16 +59,14 @@ function Select({
   name,
   defaultValue,
   options,
-  required,
 }: {
   name: string;
   defaultValue?: string;
   options: readonly { value: string; label: string }[];
-  required?: boolean;
 }) {
   return (
     <NativeSelect.Root>
-      <NativeSelect.Field name={name} defaultValue={defaultValue} required={required}>
+      <NativeSelect.Field name={name} defaultValue={defaultValue}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

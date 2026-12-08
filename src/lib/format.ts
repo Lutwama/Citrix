@@ -60,3 +60,18 @@ export function whatsappDigits(phone: string, defaultCountry = "256") {
   if (d.startsWith("0")) return defaultCountry + d.slice(1);
   return d;
 }
+
+/** Whether a timestamp is in the past (or within `withinMs` from now). */
+export const isDue = (iso: string, withinMs = 0) => new Date(iso).getTime() <= Date.now() + withinMs;
+
+/** Splits follow-ups into overdue, due later today (Kampala) and upcoming. */
+export function bucketByDue<T extends { due_at: string }>(items: T[]) {
+  const now = Date.now();
+  const endOfToday = new Date(`${kampalaToday()}T23:59:59+03:00`).getTime();
+  const at = (f: T) => new Date(f.due_at).getTime();
+  return {
+    overdue: items.filter((f) => at(f) < now),
+    today: items.filter((f) => at(f) >= now && at(f) <= endOfToday),
+    upcoming: items.filter((f) => at(f) > endOfToday),
+  };
+}
