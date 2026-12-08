@@ -21,6 +21,8 @@ This guide covers how the enquiry system works and how to set it up, test it and
 2. Go to **Authentication → Users → Add user → Create new user**. Enter the admin email, a strong password and tick **Auto Confirm User**.
 3. Run the database setup: open **SQL Editor → New query**, paste the whole of `supabase/migrations/0001_enquiry_system.sql`, and click **Run**. It should finish with "Success. No rows returned".
    - It's safe to run again: it only creates things that are missing.
+   - If Supabase shows "Potential issues detected", choose **Run and enable RLS**. The file does switch row-level security on, but in a loop the checker can't read.
+   - Projects set up before 8 December 2026 also need `supabase/migrations/0002_service_role_grants.sql`, which gives the website's server access to the tables. Newer Supabase projects don't grant that automatically. The main file now includes it.
    - It creates the tables, the reference counters (CS-2026-00001, QT-2026-0001), the database functions and the private storage bucket.
 4. Check it worked:
    - **Table Editor** should list `customers`, `enquiries`, `quotations` and the other tables, each marked RLS enabled.
@@ -100,7 +102,7 @@ The contact details printed on quotations (address, phone, email) come from **Si
    - the alert email arrives
    - the attachment downloads
    - a quotation PDF looks right.
-6. Delete the test enquiry if you wish: Supabase → Table Editor → `enquiries` → delete the row. Its notes, files list and history go with it. Also remove the test file under Storage.
+6. Remove all test data before real customers arrive. Run `supabase/cleanup-test-data.sql` in the SQL Editor; it also restarts the numbering at CS-…-00001 and QT-…-0001. Then delete the `enquiries` folder under **Storage → enquiry-attachments**. Only do this before launch, because it deletes **everything**.
 
 ## Troubleshooting
 

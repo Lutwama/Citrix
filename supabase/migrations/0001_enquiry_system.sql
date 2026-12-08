@@ -428,3 +428,24 @@ values ('enquiry-attachments', 'enquiry-attachments', false, 4194304,
               'application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
+
+-- ---------------------------------------------------------------------------
+-- Server access (also in 0002_service_role_grants.sql for projects set up
+-- before this was added)
+-- ---------------------------------------------------------------------------
+grant usage on schema public to service_role;
+
+grant select, insert, update, delete on table
+  customers, enquiries, enquiry_attachments, notes, follow_ups,
+  quotations, quotation_items, activity_log, app_settings, rate_limits
+to service_role;
+
+grant usage, select on all sequences in schema public to service_role;
+
+grant execute on function
+  check_rate_limit(text, text, integer, integer),
+  submit_enquiry(jsonb),
+  save_quotation(jsonb),
+  admin_overview(),
+  admin_report(date, date, text)
+to service_role;

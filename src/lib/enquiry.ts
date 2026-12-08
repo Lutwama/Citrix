@@ -381,7 +381,7 @@ function detailSchema(f: DetailField) {
   let s: z.ZodType;
   switch (f.type) {
     case "select":
-      s = z.enum(f.options as [string, ...string[]], { message: `Choose ${f.label.toLowerCase()}` });
+      s = z.enum(f.options as [string, ...string[]], { message: "Please choose an option" });
       break;
     case "checkboxes":
       s = z.array(z.enum(f.options as [string, ...string[]])).max(f.options!.length);

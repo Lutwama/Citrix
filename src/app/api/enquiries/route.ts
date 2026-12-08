@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { EnquiryAlert, EnquiryConfirmation } from "@/emails/enquiry-emails";
 import { getSettings } from "@/lib/data";
 import { ATTACHMENT_RULES, CHANNELS, describeDetails, SERVICE_NAMES, validateEnquiry } from "@/lib/enquiry";
@@ -11,8 +11,7 @@ export const runtime = "nodejs";
 
 const FAIL = "We couldn't submit your enquiry right now. Please try again, or reach us on WhatsApp or by phone.";
 
-const fail = (error: string, status: number, extra: object = {}) =>
-  NextResponse.json({ error, ...extra }, { status });
+const fail = (error: string, status: number, extra: object = {}) => NextResponse.json({ error, ...extra }, { status });
 
 // File checks: real type from the first bytes, never the name or the browser's claim.
 function sniff(bytes: Uint8Array): string | null {
@@ -150,46 +149,48 @@ export async function POST(req: NextRequest) {
     return fail(FAIL, 503);
   }
 
-  // Saved. Notifications are best-effort and never turn a saved enquiry into an error.
-  if (saved.is_new) {
-    const service = SERVICE_NAMES[data.service];
-    const settings = await getSettings().catch(() => null);
-    const channel = CHANNELS.find((c) => c.value === data.preferred_channel)?.label;
-    await Promise.all([
-      sendTeamAlert(
-        `New enquiry ${saved.reference}: ${service} — ${data.full_name}`,
-        EnquiryAlert({
-          reference: saved.reference,
-          service,
-          rows: [
-            ["Name", data.full_name],
-            ["Business", data.business_name],
-            ["Email", data.email],
-            ["Phone", data.phone],
-            ["Country", data.country],
-            ["Preferred contact", channel],
-            ["Budget", data.budget],
-            ["Preferred completion", data.preferred_date],
-          ],
-          details: describeDetails(data.service, data.details),
-          description: data.description,
-          attachments: uploads.length,
-          dashboardUrl: `${siteUrl}/admin/enquiries/${saved.enquiry_id}`,
-        }),
-        data.email,
-      ),
-      sendCustomerEmail(
-        data.email,
-        `We've received your enquiry ${saved.reference} — Citrix Solutions`,
-        EnquiryConfirmation({
-          name: data.full_name,
-          reference: saved.reference,
-          service,
-          phone: settings?.phone ?? "",
-        }),
-      ),
-    ]);
-  }
+  // Saved. Notifications are best-effort and never turn a saved enquiry into an
+  // error; they are sent after the response so the customer isn't kept waiting.
+  if (saved.is_new)
+    after(async () => {
+      const service = SERVICE_NAMES[data.service];
+      const settings = await getSettings().catch(() => null);
+      const channel = CHANNELS.find((c) => c.value === data.preferred_channel)?.label;
+      await Promise.all([
+        sendTeamAlert(
+          `New enquiry ${saved.reference}: ${service} — ${data.full_name}`,
+          EnquiryAlert({
+            reference: saved.reference,
+            service,
+            rows: [
+              ["Name", data.full_name],
+              ["Business", data.business_name],
+              ["Email", data.email],
+              ["Phone", data.phone],
+              ["Country", data.country],
+              ["Preferred contact", channel],
+              ["Budget", data.budget],
+              ["Preferred completion", data.preferred_date],
+            ],
+            details: describeDetails(data.service, data.details),
+            description: data.description,
+            attachments: uploads.length,
+            dashboardUrl: `${siteUrl}/admin/enquiries/${saved.enquiry_id}`,
+          }),
+          data.email,
+        ),
+        sendCustomerEmail(
+          data.email,
+          `We've received your enquiry ${saved.reference} — Citrix Solutions`,
+          EnquiryConfirmation({
+            name: data.full_name,
+            reference: saved.reference,
+            service,
+            phone: settings?.phone ?? "",
+          }),
+        ),
+      ]);
+    });
 
   return NextResponse.json({ ok: true, reference: saved.reference });
 }

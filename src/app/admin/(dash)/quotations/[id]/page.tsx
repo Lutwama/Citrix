@@ -14,7 +14,12 @@ import { emailStatus } from "@/lib/server/email";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata: Metadata = { title: "Quotation" };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) return { title: "Quotation" };
+  const found = await getQuotation(id).catch(() => null);
+  return { title: found ? found.quotation.number : "Quotation" };
+}
 
 export default async function QuotationPage({ params }: Props) {
   const { id } = await params;

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = (await getServices()).find((x) => x.slug === service);
   if (!s) return {};
   return pageMetadata({
-    title: `Request a ${s.title} Quote`,
+    title: `${s.title}: Request a Quote`,
     description: `Request a quote for ${s.title.toLowerCase()} from Citrix Solutions in Kampala. Tell us what you need and we'll reply within one business day.`,
     path: `/enquire/${service}`,
   });
