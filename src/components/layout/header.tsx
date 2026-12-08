@@ -10,22 +10,29 @@ import {
   HStack,
   IconButton,
   Link,
+  Menu,
   Portal,
   Stack,
 } from "@chakra-ui/react";
-import { ArrowRight, Menu, Phone } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu as MenuIcon, Phone } from "lucide-react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ColorModeButton } from "@/components/ui/color-mode";
 import { Logo } from "@/components/ui/logo";
+import { ServiceIcon } from "@/components/ui/service-icon";
 import { NAV } from "@/lib/nav";
+import type { ServiceSummary } from "@/lib/types";
 import { telLink } from "@/lib/whatsapp";
 
-export function Header({ phone }: { phone: string }) {
+type NavService = Pick<ServiceSummary, "slug" | "title" | "icon">;
+
+export function Header({ phone, services }: { phone: string; services: NavService[] }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -34,8 +41,13 @@ export function Header({ phone }: { phone: string }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the mobile menu after navigating.
-  useEffect(() => setOpen(false), [pathname]);
+  // Close the mobile menu after navigating (adjusting state during render,
+  // as React recommends, rather than in an effect).
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setOpen(false);
+    setServicesOpen(false);
+  }
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -60,7 +72,46 @@ export function Header({ phone }: { phone: string }) {
           </Link>
 
           <HStack as="nav" aria-label="Main" gap={1} display={{ base: "none", lg: "flex" }}>
-            {NAV.filter((n) => n.href !== "/contact").map((item) => (
+            <Menu.Root positioning={{ placement: "bottom-start" }}>
+              <Menu.Trigger asChild>
+                <Button
+                  variant="ghost"
+                  px={4}
+                  rounded="full"
+                  fontWeight="600"
+                  fontFamily="heading"
+                  fontSize="md"
+                  color={isActive("/services") ? "heading" : "fg"}
+                  bg={isActive("/services") ? "surface.mist" : undefined}
+                  _hover={{ color: "heading", bg: "surface.mist" }}
+                >
+                  Services <ChevronDown size={16} />
+                </Button>
+              </Menu.Trigger>
+              <Portal>
+                <Menu.Positioner>
+                  <Menu.Content minW="340px" p={2} rounded="xl">
+                    <Menu.Item value="/services" asChild py={2.5} px={3} rounded="lg" fontWeight="700" color="heading">
+                      <NextLink href="/services">
+                        All services <ArrowRight size={16} />
+                      </NextLink>
+                    </Menu.Item>
+                    <Menu.Separator />
+                    {services.map((s) => (
+                      <Menu.Item key={s.slug} value={s.slug} asChild py={2.5} px={3} rounded="lg" gap={3}>
+                        <NextLink href={`/services/${s.slug}`}>
+                          <Box color="brand.cyan" flexShrink={0}>
+                            <ServiceIcon name={s.icon} size={18} />
+                          </Box>
+                          {s.title}
+                        </NextLink>
+                      </Menu.Item>
+                    ))}
+                  </Menu.Content>
+                </Menu.Positioner>
+              </Portal>
+            </Menu.Root>
+            {NAV.filter((n) => n.href !== "/contact" && n.href !== "/services").map((item) => (
               <Link
                 key={item.href}
                 asChild
@@ -109,7 +160,7 @@ export function Header({ phone }: { phone: string }) {
                   display={{ base: "inline-flex", lg: "none" }}
                   rounded="full"
                 >
-                  <Menu />
+                  <MenuIcon />
                 </IconButton>
               </Drawer.Trigger>
               <Portal>
@@ -121,7 +172,48 @@ export function Header({ phone }: { phone: string }) {
                     </Drawer.Header>
                     <Drawer.Body>
                       <Stack as="nav" aria-label="Mobile" gap={1}>
-                        {NAV.map((item) => (
+                        <Flex align="center" justify="space-between">
+                          <Link
+                            asChild
+                            py={3}
+                            fontSize="xl"
+                            fontFamily="heading"
+                            fontWeight="600"
+                            color={isActive("/services") ? "brand.cyan" : "heading"}
+                          >
+                            <NextLink href="/services">Services</NextLink>
+                          </Link>
+                          <IconButton
+                            aria-label={servicesOpen ? "Hide service categories" : "Show service categories"}
+                            aria-expanded={servicesOpen}
+                            aria-controls="mobile-services"
+                            variant="ghost"
+                            rounded="full"
+                            color="heading"
+                            onClick={() => setServicesOpen((v) => !v)}
+                          >
+                            <ChevronDown
+                              style={{ transform: servicesOpen ? "rotate(180deg)" : undefined, transition: "transform 0.2s" }}
+                            />
+                          </IconButton>
+                        </Flex>
+                        {servicesOpen && (
+                          <Stack id="mobile-services" gap={0} pl={3} mb={2} borderLeftWidth="2px" borderColor="line">
+                            {services.map((s) => (
+                              <Link
+                                key={s.slug}
+                                asChild
+                                py={2.5}
+                                pl={3}
+                                fontWeight="600"
+                                color={isActive(`/services/${s.slug}`) ? "brand.cyan" : "fg"}
+                              >
+                                <NextLink href={`/services/${s.slug}`}>{s.title}</NextLink>
+                              </Link>
+                            ))}
+                          </Stack>
+                        )}
+                        {NAV.filter((n) => n.href !== "/services").map((item) => (
                           <Link
                             key={item.href}
                             asChild

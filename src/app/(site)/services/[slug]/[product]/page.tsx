@@ -271,12 +271,12 @@ export default async function ProductPage({ params }: Props) {
 
       {related.length > 0 && (
         <Section>
-          <SectionHeading eyebrow={service.title} title={`More ${service.title.toLowerCase()} products`} />
+          <SectionHeading eyebrow={service.title} title="More products in this category" />
           <ProductGrid products={related} />
           <Box mt={10}>
             <Button asChild variant="outline" colorPalette="brand" rounded="full" size="lg" px={8}>
               <NextLink href={`/services/${slug}`}>
-                All {service.title.toLowerCase()} products <ArrowRight />
+                All {service.title} <ArrowRight />
               </NextLink>
             </Button>
           </Box>

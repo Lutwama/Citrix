@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import type { Metadata } from "next";
-import type { Seo, SiteSettings } from "./types";
+import type { Seo, ServiceSummary, SiteSettings } from "./types";
 
 // Tolerates blank values and a missing protocol ("citrix.vercel.app"), since
 // env vars are easy to save empty or half-typed in the Vercel dashboard.
@@ -50,7 +50,7 @@ export function JsonLd({ data }: { data: object }) {
   });
 }
 
-export function organizationJsonLd(s: SiteSettings) {
+export function organizationJsonLd(s: SiteSettings, services: ServiceSummary[] = []) {
   return {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
@@ -71,6 +71,14 @@ export function organizationJsonLd(s: SiteSettings) {
     },
     areaServed: "Uganda",
     sameAs: s.socials.map((x) => x.url),
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Services",
+      itemListElement: services.map((svc) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: svc.title, url: `${siteUrl}/services/${svc.slug}` },
+      })),
+    },
   };
 }
 
