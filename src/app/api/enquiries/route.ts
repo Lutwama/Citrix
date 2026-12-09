@@ -156,7 +156,7 @@ export async function POST(req: NextRequest) {
       const service = SERVICE_NAMES[data.service];
       const settings = await getSettings().catch(() => null);
       const channel = CHANNELS.find((c) => c.value === data.preferred_channel)?.label;
-      await Promise.all([
+      const [alert, confirmation] = await Promise.all([
         sendTeamAlert(
           `New enquiry ${saved.reference}: ${service} — ${data.full_name}`,
           EnquiryAlert({
@@ -190,6 +190,25 @@ export async function POST(req: NextRequest) {
           }),
         ),
       ]);
+      // Record what happened to the emails in the enquiry's history, so a failed
+      // alert is visible in the dashboard and not only in the server logs.
+      const entries = [
+        {
+          action: alert.sent ? "alert_email_sent" : "alert_email_failed",
+          details: alert.sent ? {} : { reason: alert.reason },
+        },
+        ...(confirmation.sent
+          ? [{ action: "confirmation_email_sent", details: { to: data.email } }]
+          : confirmation.reason !== "customer emails are switched off"
+            ? [{ action: "confirmation_email_failed", details: { reason: confirmation.reason } }]
+            : []),
+      ];
+      await db
+        .insert(
+          "activity_log",
+          entries.map((e) => ({ ...e, enquiry_id: saved.enquiry_id, customer_id: saved.customer_id })),
+        )
+        .catch((e) => console.error("[enquiry] could not record email outcome", e));
     });
 
   return NextResponse.json({ ok: true, reference: saved.reference });
