@@ -333,3 +333,18 @@ export async function recentEnquiries(limit = 6) {
   });
   return data;
 }
+
+/** Follow-up activity for the reports page (Kampala dates, inclusive). */
+export async function getFollowUpStats(from: string, to: string) {
+  const start = `${from}T00:00:00+03:00`;
+  const end = `${to}T23:59:59+03:00`;
+  const count = async (query: Query) =>
+    (await db.select("follow_ups", { select: "id", limit: 1, ...query }, { count: true })).total ?? 0;
+  const [scheduled, completed, open, overdue] = await Promise.all([
+    count({ and: `(created_at.gte.${start},created_at.lte.${end})` }),
+    count({ and: `(done_at.gte.${start},done_at.lte.${end})` }),
+    count({ done_at: "is.null" }),
+    count({ done_at: "is.null", due_at: `lt.${new Date().toISOString()}` }),
+  ]);
+  return { scheduled, completed, open, overdue };
+}

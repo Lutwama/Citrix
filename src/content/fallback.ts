@@ -8,7 +8,7 @@ export const settings: SiteSettings = {
   description:
     "Citrix Solutions Ltd is a Kampala-based integrated creative, technology and business solutions company helping businesses, institutions and organisations build, grow and stand out.",
   phone: "+256 708 985 056",
-  whatsapp: "256785615450",
+  whatsapp: "256794275405",
   email: "citrixsolutionsltd25@gmail.com",
   address: "Blue Heights Building, Level 6, Room J506, Nkrumah Road",
   city: "Kampala, Uganda",
@@ -44,7 +44,8 @@ export const services: Service[] = [
     title: "Printing Services",
     slug: "print",
     icon: "printer",
-    summary: "Business cards, flyers, banners, stickers and large-format printing — sharp, colour-accurate and on time.",
+    summary:
+      "Business cards, flyers, banners, stickers and large-format printing — sharp, colour-accurate and on time.",
     headline: "Print that looks as good in hand as it did on screen.",
     intro:
       "From short-run digital to large-format and promotional items, we manage the full print workflow: file prep, proofing, production and delivery across Kampala.",
@@ -279,7 +280,8 @@ export const services: Service[] = [
     title: "Event Management",
     slug: "event-management",
     icon: "calendar-check",
-    summary: "Conferences, product launches, exhibitions, brand activations and private events — planned and run end to end.",
+    summary:
+      "Conferences, product launches, exhibitions, brand activations and private events — planned and run end to end.",
     headline: "Events that run smoothly and leave a lasting impression.",
     intro:
       "From concept to clean-up, we handle planning, branding, production and on-the-day coordination so you can focus on your guests.",
@@ -316,7 +318,8 @@ export const services: Service[] = [
     title: "Photography, Videography & Media Production",
     slug: "media-production",
     icon: "camera",
-    summary: "Corporate and event photography, video production, editing, motion graphics, social content and live streaming.",
+    summary:
+      "Corporate and event photography, video production, editing, motion graphics, social content and live streaming.",
     headline: "Professional Photography, Videography & Media Production",
     intro:
       "Tell your story through powerful visuals. Citrix Solutions Ltd provides photography, videography and media production services that help businesses, organisations and individuals communicate their stories, showcase their brands and capture important moments.",
@@ -344,7 +347,8 @@ export const services: Service[] = [
       },
       {
         title: "Shoot",
-        description: "Our crew captures your photos, footage or live stream on the day, with minimal disruption to you.",
+        description:
+          "Our crew captures your photos, footage or live stream on the day, with minimal disruption to you.",
       },
       {
         title: "Edit & deliver",
@@ -474,14 +478,20 @@ const sampleProjects: SampleProject[] = [
     galleryArt: ["camera", "web", "social"],
     services: ["media-production"],
     tags: ["Headshots", "Office photography", "Photo library"],
-    excerpt: "Consistent team headshots and a library of office and meeting photos for the website, profiles and social media.",
+    excerpt:
+      "Consistent team headshots and a library of office and meeting photos for the website, profiles and social media.",
     challenge:
       "The firm's website and company profile used mismatched phone photos of the team, and there were no images of the office or of the team at work to use in proposals and social media.",
     solution:
       "We planned a one-day shoot at the office with a portable studio for headshots on a consistent background, then photographed meeting rooms, reception and the team at work. Every image was edited to the same colour and style and delivered in website, social media and print sizes.",
     result:
       "A matching set of headshots and a library of genuine office images that the firm can use across its website, proposals and social media.",
-    deliverables: ["Team headshots", "Office and reception photos", "Team-at-work photos", "Web, social and print sizes"],
+    deliverables: [
+      "Team headshots",
+      "Office and reception photos",
+      "Team-at-work photos",
+      "Web, social and print sizes",
+    ],
     products: [],
     testimonial: null,
   },
@@ -497,7 +507,8 @@ const sampleProjects: SampleProject[] = [
     galleryArt: ["camera", "event", "social"],
     services: ["media-production", "event-management"],
     tags: ["Video production", "Product launch", "Social media"],
-    excerpt: "A launch-day film, a live stream of the event and short vertical clips for social media, all from one production.",
+    excerpt:
+      "A launch-day film, a live stream of the event and short vertical clips for social media, all from one production.",
     challenge:
       "The brand wanted its product launch to reach customers beyond the guests in the room, and needed content to keep promoting the product in the weeks after the event.",
     solution:
@@ -520,14 +531,22 @@ const sampleProjects: SampleProject[] = [
     galleryArt: ["network", "web"],
     services: ["it-solutions"],
     tags: ["Networking", "Workstations", "Wi-Fi", "Backups"],
-    excerpt: "A structured network, reliable Wi-Fi and standard workstation setups for an office moving to new premises.",
+    excerpt:
+      "A structured network, reliable Wi-Fi and standard workstation setups for an office moving to new premises.",
     challenge:
       "The office was moving to a larger floor. Its old network was a single router with long cables across the floor, Wi-Fi did not reach the meeting rooms, and every computer was set up differently.",
     solution:
       "We surveyed the new space, installed structured cabling to fixed desks and printers, placed access points for full Wi-Fi coverage with a separate guest network, and set up every workstation with the same software, security settings, shared folders and automatic backups. Key equipment was connected to UPS units.",
     result:
       "A tidy, documented network with coverage in every room and computers that are quicker to support and easier to keep secure.",
-    deliverables: ["Site survey", "Structured cabling", "Wi-Fi access points", "Guest network", "Workstation setup", "Backups and UPS"],
+    deliverables: [
+      "Site survey",
+      "Structured cabling",
+      "Wi-Fi access points",
+      "Guest network",
+      "Workstation setup",
+      "Backups and UPS",
+    ],
     products: [],
     testimonial: null,
   },
@@ -548,8 +567,15 @@ const sampleProjects: SampleProject[] = [
       "Several computers in the lab were too slow to use, some would not start, and the shared printer often failed, so lessons lost time and some students had to share machines.",
     solution:
       "We repaired or upgraded the faulty machines, reinstalled licensed software, removed malware, fixed the printer and network, and labelled every computer. A termly maintenance visit now checks updates, storage, antivirus and hardware before each term starts.",
-    result: "A lab where every computer is ready at the start of term, with an inventory and maintenance record the school can follow.",
-    deliverables: ["Hardware repairs and upgrades", "Software reinstall", "Malware removal", "Printer and network fixes", "Termly maintenance plan"],
+    result:
+      "A lab where every computer is ready at the start of term, with an inventory and maintenance record the school can follow.",
+    deliverables: [
+      "Hardware repairs and upgrades",
+      "Software reinstall",
+      "Malware removal",
+      "Printer and network fixes",
+      "Termly maintenance plan",
+    ],
     products: [],
     testimonial: null,
   },

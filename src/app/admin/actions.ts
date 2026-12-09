@@ -331,6 +331,13 @@ export async function issueQuotationAction(_: ActionState, form: FormData): Prom
         });
         message += ` Emailed to ${q.customer.email}.`;
       } else {
+        await log({
+          quotation_id: q.id,
+          enquiry_id: q.enquiry_id,
+          customer_id: q.customer_id,
+          action: "quotation_email_failed",
+          details: { reason: result.reason },
+        });
         message += ` Not emailed (${result.reason}). Download the PDF and send it on WhatsApp or email.`;
       }
     }

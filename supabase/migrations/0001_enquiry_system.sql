@@ -449,3 +449,11 @@ grant execute on function
   admin_overview(),
   admin_report(date, date, text)
 to service_role;
+
+-- Pin function search paths (security advisor; also 0003_function_search_path.sql)
+alter function public.set_updated_at() set search_path = public, pg_temp;
+alter function public.check_rate_limit(text, text, integer, integer) set search_path = public, pg_temp;
+alter function public.submit_enquiry(jsonb) set search_path = public, pg_temp;
+alter function public.save_quotation(jsonb) set search_path = public, pg_temp;
+alter function public.admin_overview() set search_path = public, pg_temp;
+alter function public.admin_report(date, date, text) set search_path = public, pg_temp;

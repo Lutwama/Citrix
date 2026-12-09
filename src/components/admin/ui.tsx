@@ -270,6 +270,16 @@ export function TextLink({ href, children, external }: { href: string; children:
 export function describeActivity(action: string, details: Record<string, unknown>) {
   const d = details ?? {};
   switch (action) {
+    case "alert_email_sent":
+      return "New-enquiry alert emailed to the team";
+    case "alert_email_failed":
+      return `Team alert email FAILED${d.reason ? `: ${String(d.reason).slice(0, 120)}` : ""}`;
+    case "confirmation_email_sent":
+      return `Confirmation emailed to ${d.to}`;
+    case "confirmation_email_failed":
+      return `Confirmation email to the customer FAILED${d.reason ? `: ${String(d.reason).slice(0, 120)}` : ""}`;
+    case "quotation_email_failed":
+      return `Quotation email FAILED${d.reason ? `: ${String(d.reason).slice(0, 120)}` : ""}`;
     case "customer_created":
       return "Customer record created";
     case "enquiry_submitted":

@@ -4,7 +4,7 @@ import { FilterDate, FilterForm, FilterSelect } from "@/components/admin/filters
 import { EmptyState, PageHeader, Panel, StatTile } from "@/components/admin/ui";
 import { SERVICE_NAMES, SERVICE_SLUGS, STATUSES, type ServiceSlug } from "@/lib/enquiry";
 import { kampalaToday, money } from "@/lib/format";
-import { getReport } from "@/lib/server/admin-data";
+import { getFollowUpStats, getReport } from "@/lib/server/admin-data";
 
 export const metadata: Metadata = { title: "Reports" };
 
@@ -51,7 +51,7 @@ export default async function ReportsPage({
   const from = isDate(sp.from) ? sp.from! : `${today.slice(0, 4)}-01-01`;
   const to = isDate(sp.to) ? sp.to! : today;
   const service = SERVICE_SLUGS.includes(sp.service as ServiceSlug) ? (sp.service as ServiceSlug) : null;
-  const r = await getReport(from, to, service);
+  const [r, fu] = await Promise.all([getReport(from, to, service), getFollowUpStats(from, to)]);
 
   const byService = SERVICE_SLUGS.map((s) => ({ label: SERVICE_NAMES[s], value: Number(r.by_service[s] ?? 0) }))
     .filter((x) => x.value > 0)
@@ -100,6 +100,7 @@ export default async function ReportsPage({
                   <Table.ColumnHeader textAlign="end">Issued</Table.ColumnHeader>
                   <Table.ColumnHeader textAlign="end">Accepted</Table.ColumnHeader>
                   <Table.ColumnHeader textAlign="end">Rejected</Table.ColumnHeader>
+                  <Table.ColumnHeader textAlign="end">Acceptance rate</Table.ColumnHeader>
                   <Table.ColumnHeader textAlign="end">Value issued</Table.ColumnHeader>
                   <Table.ColumnHeader textAlign="end">Value accepted</Table.ColumnHeader>
                 </Table.Row>
@@ -111,6 +112,9 @@ export default async function ReportsPage({
                     <Table.Cell textAlign="end">{q.issued}</Table.Cell>
                     <Table.Cell textAlign="end">{q.accepted}</Table.Cell>
                     <Table.Cell textAlign="end">{q.rejected}</Table.Cell>
+                    <Table.Cell textAlign="end">
+                      {q.issued ? `${Math.round((q.accepted / q.issued) * 100)}%` : "—"}
+                    </Table.Cell>
                     <Table.Cell textAlign="end" whiteSpace="nowrap">
                       {money(Number(q.issued_value), q.currency)}
                     </Table.Cell>
@@ -123,6 +127,24 @@ export default async function ReportsPage({
             </Table.Root>
           </Table.ScrollArea>
         )}
+      </Panel>
+
+      <Panel title="Follow-ups" mb={6}>
+        <SimpleGrid columns={{ base: 2, md: 4 }} gap={4}>
+          <StatTile label="Scheduled in this period" value={fu.scheduled} />
+          <StatTile label="Completed in this period" value={fu.completed} />
+          <StatTile label="Open now" value={fu.open} href="/admin/follow-ups" />
+          <StatTile
+            label="Overdue now"
+            value={fu.overdue}
+            href="/admin/follow-ups"
+            tone={fu.overdue > 0 ? "alert" : "default"}
+          />
+        </SimpleGrid>
+        <Text fontSize="xs" color="fg.muted" mt={3}>
+          Acceptance rate = accepted ÷ issued, for quotations issued in this period. Quotations still awaiting a reply
+          count as not accepted yet.
+        </Text>
       </Panel>
 
       <SimpleGrid columns={{ base: 1, lg: 2 }} gap={6}>
