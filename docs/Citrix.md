@@ -53,9 +53,11 @@ src/
     (site)/portfolio/[slug]/page.tsx
     (site)/blog/page.tsx
     (site)/blog/[slug]/page.tsx
-    (site)/contact/page.tsx      # Quote form + contact details + map
+    (site)/contact/page.tsx      # Enquiry form + contact details + map
+    (site)/enquire/...           # /enquire, /enquire/[service], /enquire/thank-you
+    admin/...                    # Private team dashboard (see docs/phase3-setup.md)
     studio/[[...tool]]/page.tsx  # Embedded Sanity Studio
-    api/quote/route.ts           # Validate (Zod) → honeypot/rate check → Resend
+    api/enquiries/route.ts       # Validate → spam/rate checks → save to Supabase → alert email
     api/revalidate/route.ts      # Sanity webhook → revalidateTag
     sitemap.ts, robots.ts, opengraph-image.tsx, not-found.tsx
   components/
@@ -64,10 +66,11 @@ src/
     sections/  # Hero, ServicesGrid, StatsBand, FeaturedWork, Process, Testimonials, CtaBand, LogoCloud
     portfolio/ # ProjectCard, FilterBar, ProjectGallery (lightbox)
     blog/      # PostCard, PortableTextRenderer
-    forms/     # QuoteForm (multi-step), steps/*
+    forms/     # EnquiryForm (three steps, service-specific questions)
+    admin/     # Dashboard UI: nav, filters, forms, quotation builder
   theme/       # system.ts (tokens, semanticTokens, textStyles), recipes/
   sanity/      # client.ts, queries.ts, image.ts, schemaTypes/*, types (generated)
-  emails/      # QuoteNotification.tsx, QuoteAutoReply.tsx
+  emails/      # enquiry-emails.tsx (team alert, customer confirmation, quotation notice)
   lib/         # schemas (zod), whatsapp.ts (wa.me link builder), seo.ts (JSON-LD)
   fonts/       # ClearSans-*.woff2
 ```
@@ -101,12 +104,12 @@ Data is fetched in Server Components with `sanityFetch` and tagged so it can be 
 - **Contact:** the multi-step quote form. The steps are service(s), project details, budget range in UGX, timeline, and contact info. The page also shows a contact card and a Google Map embed.
 - **Global:** a floating WhatsApp button that pre-fills a message, click-to-call in the header on mobile, and a sticky header.
 
-## Quote flow
-TanStack Form with a Zod schema shared by client and server runs the flow:
-1. The form POSTs to `/api/quote`.
-2. The route validates the data again and checks a honeypot field plus a simple in-memory or IP throttle.
-3. Resend sends the team a notification and the client an auto-reply.
-4. The success screen offers a "Continue on WhatsApp" link.
+## Enquiry flow
+Enquiries are stored in Supabase (Postgres), not only emailed. Full details are in `docs/phase3-setup.md`.
+1. The form (`src/components/forms/enquiry-form.tsx`) POSTs to `/api/enquiries` with any attachments.
+2. The route validates with the shared Zod schema (`src/lib/enquiry.ts`), checks the honeypot, form timing and a database rate limit, checks file types by their content, then saves everything in one transaction (`submit_enquiry`).
+3. Only after the save succeeds does the customer see the thank-you page with their reference (CS-YYYY-NNNNN). The team gets an email alert; customer emails stay off until a sending domain is verified.
+4. The team manages enquiries, customers, quotations (UGX or USD, branded PDF), follow-ups and reports at `/admin`.
 
 ## SEO, performance and accessibility
 - The Metadata API is used on every route, with `generateStaticParams` for the slug pages.
@@ -123,6 +126,8 @@ TanStack Form with a Zod schema shared by client and server runs the flow:
 - `RESEND_API_KEY`
 - `QUOTE_TO_EMAIL`
 - `QUOTE_FROM_EMAIL` (needs a verified domain in Resend)
+- `SEND_CUSTOMER_EMAILS` (`true` only once the domain is verified)
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_EMAIL` (see docs/phase3-setup.md)
 - `NEXT_PUBLIC_SITE_URL`
 
 ## Build phases

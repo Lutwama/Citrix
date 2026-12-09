@@ -73,7 +73,7 @@ export default async function ServicePage({ params }: Props) {
       >
         <HStack gap={3} flexWrap="wrap" pt={2}>
           <Button asChild size="lg" rounded="full" bg="white" color="brand.blue" _hover={{ bg: "brand.ice" }} px={7}>
-            <NextLink href={`/contact?service=${slug}`}>
+            <NextLink href={`/enquire/${slug}`}>
               Request a Quote <ArrowRight />
             </NextLink>
           </Button>
@@ -158,7 +158,11 @@ export default async function ServicePage({ params }: Props) {
 
       {projects.length > 0 && (
         <Section>
-          <SectionHeading eyebrow="Related work" title="Recent projects" description={`Work from our ${service.title} team.`} />
+          <SectionHeading
+            eyebrow="Related work"
+            title="Recent projects"
+            description={`Work from our ${service.title} team.`}
+          />
           <SimpleGrid columns={{ base: 1, md: 3 }} gap={8}>
             {projects.map((p) => (
               <ProjectCard key={p._id} project={p} />
