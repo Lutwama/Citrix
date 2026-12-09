@@ -42,10 +42,15 @@ async function send({ to, subject, react, replyTo, attachments }: Send) {
 }
 
 /** Alert the team. Never throws: a failed email must not lose a saved enquiry. */
-export async function sendTeamAlert(subject: string, react: ReactElement, replyTo?: string) {
+export async function sendTeamAlert(
+  subject: string,
+  react: ReactElement,
+  replyTo?: string,
+  attachments?: Send["attachments"],
+) {
   if (!emailStatus.teamAlerts) return { sent: false, reason: "not configured" };
   try {
-    await send({ to: teamTo, subject, react, replyTo });
+    await send({ to: teamTo, subject, react, replyTo, attachments });
     return { sent: true };
   } catch (e) {
     console.error("[email] team alert failed", e);

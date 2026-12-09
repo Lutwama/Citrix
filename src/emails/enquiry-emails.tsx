@@ -164,3 +164,47 @@ export function QuotationNotice({
     </Html>
   );
 }
+
+export function BackupNotice({
+  date,
+  counts,
+  files,
+  dashboardUrl,
+  note,
+}: {
+  date: string;
+  counts: [string, number][];
+  files: string[];
+  dashboardUrl: string;
+  note?: string;
+}) {
+  return (
+    <Html>
+      <Head />
+      <Preview>{`Monthly backup of the enquiry database, ${date}`}</Preview>
+      <Body style={body}>
+        <Container style={card}>
+          <Header />
+          <Heading as="h2" style={{ color: brand.ink, fontSize: 20 }}>
+            Monthly database backup
+          </Heading>
+          <Text style={value}>
+            {`This is the automatic backup of your enquiries, customers and quotations, made on ${date}. Keep this email: it is your copy if anything ever happens to the database.`}
+          </Text>
+          <Rows rows={counts.map(([k, n]) => [k, String(n)])} />
+          <Text style={label}>Attached</Text>
+          <Text style={value}>{files.length ? files.join("\n") : "No files attached (see below)."}</Text>
+          {note && <Text style={{ ...value, color: brand.muted, marginTop: 16 }}>{note}</Text>}
+          <Text style={{ ...value, color: brand.muted, marginTop: 16 }}>
+            The CSV files open in Excel or Google Sheets. The JSON file holds everything needed to restore the database.
+            Customer attachments stay in Supabase Storage; the backup lists their names.
+          </Text>
+          <Hr />
+          <Button href={dashboardUrl} style={button}>
+            Open the dashboard
+          </Button>
+        </Container>
+      </Body>
+    </Html>
+  );
+}
