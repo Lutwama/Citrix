@@ -9,7 +9,7 @@ export const settings: SiteSettings = {
     "Citrix Solutions Ltd is a Kampala-based integrated creative, technology and business solutions company helping businesses, institutions and organisations build, grow and stand out.",
   phone: "+256 708 985 056",
   whatsapp: "256785615450",
-  email: "citrixsolutionsltd2025@gmail.com",
+  email: "citrixsolutionsltd25@gmail.com",
   address: "Blue Heights Building, Level 6, Room J506, Nkrumah Road",
   city: "Kampala, Uganda",
   poBox: "P.O. Box 181454, Kampala, Uganda",

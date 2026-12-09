@@ -89,7 +89,10 @@ The contact details printed on quotations (address, phone, email) come from **Si
   - 5 enquiries per hour per connection
   - 5 sign-in attempts per 15 minutes per connection
   - the same form can't be submitted twice.
-- Free Supabase projects **pause after a week with no activity** and have **no automatic backups**. Upgrade before launch (below).
+- Free Supabase projects **pause after a week with no database activity** and have **no automatic backups**.
+  - A daily Vercel cron job (`/api/keep-alive`, set in `vercel.json`) makes one tiny database read every morning to keep the project awake. It's free on Vercel Hobby. Optionally add a `CRON_SECRET` variable on Vercel so only Vercel's scheduler can call it.
+  - If the project ever pauses anyway, the data is kept: open the Supabase dashboard and click **Resume project**.
+  - Without paid backups, download a copy now and then: in Supabase, open each table in **Table Editor** and use **Export → CSV**.
 
 ## 6. Going live checklist
 
