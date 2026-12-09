@@ -92,7 +92,7 @@ The contact details printed on quotations (address, phone, email) come from **Si
 - Free Supabase projects **pause after a week with no database activity** and have **no automatic backups**.
   - A daily Vercel cron job (`/api/keep-alive`, set in `vercel.json`) makes one tiny database read every morning to keep the project awake. It's free on Vercel Hobby. Optionally add a `CRON_SECRET` variable on Vercel so only Vercel's scheduler can call it.
   - If the project ever pauses anyway, the data is kept: open the Supabase dashboard and click **Resume project**.
-  - Without paid backups, download a copy now and then: in Supabase, open each table in **Table Editor** and use **Export → CSV**.
+  - Backups: on the 1st of each month a cron job (`/api/backup`) emails a full backup (JSON plus CSV files) to `QUOTE_TO_EMAIL`. It only runs when a `CRON_SECRET` variable is set on Vercel (any long random text); Vercel sends that secret with each scheduled call so nobody else can trigger it. You can also download a backup any time from **Settings → Backups** in the dashboard.
 
 ## 6. Going live checklist
 
