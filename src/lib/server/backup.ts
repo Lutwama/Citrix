@@ -16,6 +16,8 @@ export const BACKUP_TABLES = [
   "quotation_items",
   "activity_log",
   "app_settings",
+  "portal_accounts",
+  "portal_links", // link digests only, never usable links
 ] as const;
 
 export type BackupTable = (typeof BACKUP_TABLES)[number];

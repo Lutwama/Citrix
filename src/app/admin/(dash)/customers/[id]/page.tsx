@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa6";
 import { z } from "zod";
 import { FollowUpForm, NoteForm } from "@/components/admin/forms";
+import { PortalAccessPanel } from "@/components/admin/portal-access";
 import {
   describeActivity,
   KeyValue,
@@ -27,7 +28,8 @@ export default async function CustomerPage({ params }: Props) {
   if (!z.uuid().safeParse(id).success) notFound();
   const found = await getCustomer(id);
   if (!found) notFound();
-  const { customer: c, enquiries, quotations, notes, followUps, activity } = found;
+  const { customer: c, enquiries, quotations, notes, followUps, activity, portal } = found;
+  const isAdminEmail = c.email.trim().toLowerCase() === (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
   const waHref = `https://wa.me/${whatsappDigits(c.phone)}?text=${encodeURIComponent(`Hello ${c.full_name.split(" ")[0]}, this is Citrix Solutions.`)}`;
 
   return (
@@ -63,6 +65,18 @@ export default async function CustomerPage({ params }: Props) {
               </KeyValue>
               <KeyValue label="Customer since">{fmtDate(c.created_at)}</KeyValue>
             </SimpleGrid>
+          </Panel>
+          <Panel title="Portal access">
+            <PortalAccessPanel
+              customerId={c.id}
+              account={portal.account}
+              links={portal.links}
+              blockedReason={
+                isAdminEmail
+                  ? "This email belongs to the administrator, so it cannot be given customer portal access."
+                  : undefined
+              }
+            />
           </Panel>
           <Panel title={`Enquiries (${enquiries.length})`}>
             <Stack gap={2}>

@@ -308,6 +308,32 @@ export function describeActivity(action: string, details: Record<string, unknown
       return "Quotation rejected by the customer";
     case "quotation_draft_deleted":
       return `Draft quotation ${d.number ?? ""} deleted`;
+    case "enquiry_flagged_for_review":
+      return `Flagged for review: ${String(d.reason ?? "").slice(0, 160)}`;
+    case "enquiry_review_cleared":
+      return "Review cleared; customer profile left unchanged";
+    case "customer_profile_updated":
+      return `Customer profile updated from enquiry ${d.from_enquiry ?? ""}`;
+    case "portal_invite_created":
+      return "Portal invitation link created";
+    case "portal_invite_resent":
+      return "Portal invitation re-sent (previous link cancelled)";
+    case "portal_reset_created":
+      return "Portal password reset link created";
+    case "portal_invite_accepted":
+      return "Portal invitation accepted; password created";
+    case "portal_password_reset":
+      return "Portal password changed with a reset link";
+    case "portal_signed_in":
+      return "Signed in to the customer portal";
+    case "portal_signed_out":
+      return "Signed out of the customer portal";
+    case "portal_reset_requested":
+      return "Customer asked for a portal password reset";
+    case "portal_disabled":
+      return "Portal access disabled";
+    case "portal_enabled":
+      return "Portal access re-enabled";
     default:
       return action.replace(/_/g, " ");
   }

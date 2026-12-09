@@ -3,10 +3,11 @@ import { ArrowLeft, Download, FilePlus2, Mail, Paperclip, Phone } from "lucide-r
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { FaWhatsapp } from "react-icons/fa6";
 import { z } from "zod";
 import { completeFollowUpAction } from "@/app/admin/actions";
-import { EnquiryStatusForm, FollowUpForm, NoteForm } from "@/components/admin/forms";
+import { EnquiryStatusForm, FollowUpForm, NoteForm, ReviewEnquiryForm } from "@/components/admin/forms";
 import {
   describeActivity,
   EmptyState,
@@ -80,6 +81,53 @@ export default async function EnquiryPage({ params }: Props) {
 
       <Flex gap={6} direction={{ base: "column", xl: "row" }} align="flex-start">
         <Stack gap={6} flex="1" minW={0} w="full">
+          {e.needs_review && (
+            <Panel title="Needs review">
+              <Stack gap={4}>
+                <Text fontSize="sm" color="orange.800">
+                  {e.review_reason ??
+                    "This enquiry came from an existing customer. Check the details before changing their profile."}
+                </Text>
+                <Text fontSize="sm" color="fg.muted">
+                  Public enquiries never change a customer&apos;s saved profile. Compare the details below and choose
+                  what to keep.
+                </Text>
+                <SimpleGrid columns={{ base: 1, md: 3 }} gap={3} fontSize="sm">
+                  <Text fontWeight="600" color="fg.muted">
+                    Detail
+                  </Text>
+                  <Text fontWeight="600" color="fg.muted">
+                    Submitted with this enquiry
+                  </Text>
+                  <Text fontWeight="600" color="fg.muted">
+                    Customer profile now
+                  </Text>
+                  {(
+                    [
+                      ["Name", e.customer_name, c.full_name],
+                      ["Business", e.business_name ?? "—", c.business_name ?? "—"],
+                      ["Phone", e.customer_phone ?? "—", c.phone],
+                      ["Country", e.customer_country ?? "—", c.country],
+                      [
+                        "Prefers",
+                        CHANNELS.find((x) => x.value === e.customer_preferred_channel)?.label ?? "—",
+                        channel,
+                      ],
+                    ] as const
+                  ).map(([label, submitted, current]) => (
+                    <Fragment key={label}>
+                      <Text color="fg.muted">{label}</Text>
+                      <Text fontWeight={submitted !== current ? "700" : "400"} color="ink">
+                        {submitted}
+                      </Text>
+                      <Text color="ink">{current}</Text>
+                    </Fragment>
+                  ))}
+                </SimpleGrid>
+                <ReviewEnquiryForm id={e.id} canApply={Boolean(e.customer_phone)} />
+              </Stack>
+            </Panel>
+          )}
           <Panel title="Request">
             <Stack gap={5}>
               <KeyValue label="Project description">{e.description}</KeyValue>
