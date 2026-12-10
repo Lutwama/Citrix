@@ -88,11 +88,20 @@ export function PortalAccessPanel({
   blockedReason?: string;
 }) {
   const [linkState, linkAction] = useActionState(portalLinkAction, {} as PortalLinkState);
-  const [accessState, accessAction] = useActionState(portalAccessAction, {} as ActionState);
   const [confirming, setConfirming] = useState(false);
+  // Close the "Confirm: disable" step once the action has run, so it does not
+  // reappear after access is re-enabled.
+  const [accessState, accessAction] = useActionState(async (prev: ActionState, form: FormData) => {
+    const result = await portalAccessAction(prev, form);
+    setConfirming(false);
+    return result;
+  }, {} as ActionState);
   const status = account?.status ?? "none";
   const s = STATUS[status];
   const pending = links.find((l) => l.status === "pending" && !isDue(l.expires_at));
+  // Show a just-created link only while it is still the one waiting to be
+  // used: once it is cancelled (new link, access disabled) or used, hide it.
+  const showLink = Boolean(linkState.link && pending && pending.id === linkState.linkId);
 
   return (
     <Stack gap={4}>
@@ -109,7 +118,7 @@ export function PortalAccessPanel({
         )}
       </Flex>
 
-      {pending && !linkState.link && (
+      {pending && !showLink && (
         <Text fontSize="sm" color="fg.muted">
           A {pending.kind === "invite" ? "invitation" : "password reset"} link is waiting to be used (expires{" "}
           {fmt(pending.expires_at)}). Creating a new one cancels it.
@@ -172,8 +181,9 @@ export function PortalAccessPanel({
         </Flex>
       )}
 
-      <ActionMessage state={linkState} />
-      <LinkResult state={linkState} />
+      {showLink && <ActionMessage state={linkState} />}
+      {showLink && <LinkResult key={linkState.linkId} state={linkState} />}
+      {!showLink && linkState.error && <ActionMessage state={linkState} />}
       <ActionMessage state={accessState} />
     </Stack>
   );

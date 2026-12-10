@@ -50,7 +50,7 @@ function PasswordInput({ name, autoComplete, label }: { name: string; autoComple
           <Button
             type="button"
             variant="ghost"
-            size="xs"
+            size="sm"
             onClick={() => setShow((s) => !s)}
             aria-label={show ? "Hide password" : "Show password"}
           >
@@ -58,7 +58,7 @@ function PasswordInput({ name, autoComplete, label }: { name: string; autoComple
           </Button>
         }
       >
-        <Input name={name} type={show ? "text" : "password"} autoComplete={autoComplete} required maxLength={72} />
+        <Input size="lg" name={name} type={show ? "text" : "password"} autoComplete={autoComplete} required maxLength={72} />
       </InputGroup>
     </Field.Root>
   );
@@ -71,7 +71,7 @@ export function PortalLoginForm() {
       <Stack gap={4}>
         <Field.Root required>
           <Field.Label>Email</Field.Label>
-          <Input name="email" type="email" autoComplete="username" required />
+          <Input size="lg" name="email" type="email" autoComplete="username" required />
         </Field.Root>
         <PasswordInput name="password" autoComplete="current-password" label="Password" />
         <PortalMessage state={state} />
@@ -103,7 +103,7 @@ export function SetPasswordForm({
         {/* Lets password managers save the login against the right email. */}
         <Field.Root>
           <Field.Label>Email</Field.Label>
-          <Input name="username" type="email" autoComplete="username" value={email} readOnly />
+          <Input size="lg" name="username" type="email" autoComplete="username" value={email} readOnly />
         </Field.Root>
         <PasswordInput name="password" autoComplete="new-password" label="New password" />
         <Text fontSize="xs" color="fg.muted" mt={-2}>
@@ -126,7 +126,7 @@ export function ForgotPasswordForm() {
       <Stack gap={4}>
         <Field.Root required>
           <Field.Label>Email</Field.Label>
-          <Input name="email" type="email" autoComplete="username" required />
+          <Input size="lg" name="email" type="email" autoComplete="username" required />
         </Field.Root>
         <PortalMessage state={state} />
         {!state.message && (

@@ -24,7 +24,7 @@ export default async function PortalLoginPage({ searchParams }: { searchParams: 
           <>
             <PortalLoginForm />
             <Text fontSize="sm" color="fg.muted">
-              <Link asChild color="brand.700" fontWeight="600">
+              <Link asChild color="brand.700" fontWeight="600" py={2} display="inline-block">
                 <NextLink href="/portal/forgot">Forgot your password?</NextLink>
               </Link>
               <br />

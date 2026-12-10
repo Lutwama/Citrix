@@ -72,7 +72,7 @@ export function PortalCard({
           </Box>
           {children}
           {backToSite && (
-            <Link asChild fontSize="sm" color="brand.700" alignSelf="flex-start">
+            <Link asChild fontSize="sm" color="brand.700" alignSelf="flex-start" py={2}>
               <NextLink href="/">
                 <ArrowLeft size={14} /> Back to the website
               </NextLink>

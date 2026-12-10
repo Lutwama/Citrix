@@ -14,7 +14,7 @@ export default function ForgotPage() {
         intro="Enter the email you sign in with. Citrix Solutions will send you a secure reset link on WhatsApp."
       >
         <ForgotPasswordForm />
-        <Link asChild fontSize="sm" color="brand.700" fontWeight="600" alignSelf="flex-start">
+        <Link asChild fontSize="sm" color="brand.700" fontWeight="600" alignSelf="flex-start" py={2}>
           <NextLink href="/portal/login">Back to sign in</NextLink>
         </Link>
       </PortalCard>

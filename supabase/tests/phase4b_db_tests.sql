@@ -2,15 +2,16 @@
 --
 -- Run ONLY on the test project (or a local copy), never on production:
 -- everything happens inside a transaction that is rolled back at the end, but
--- it still creates fictional customers while it runs.
+-- it still creates fictional customers while it runs. It uses dbtest.* emails
+-- so it never collides with the fictional accounts used for browser tests.
 -- Each check prints "PASS <name>"; any failure stops with an error.
 
 begin;
 
 -- Fictional Supabase Auth users for the portal tests.
 insert into auth.users (id, email) values
-  ('00000000-0000-4000-8000-00000000000a', 'test.customer.a@example.com'),
-  ('00000000-0000-4000-8000-00000000000b', 'test.customer.b@example.com');
+  ('00000000-0000-4000-8000-00000000000a', 'dbtest.customer.a@example.com'),
+  ('00000000-0000-4000-8000-00000000000b', 'dbtest.customer.b@example.com');
 
 do $$
 declare
@@ -25,7 +26,7 @@ declare
   d1 text := repeat('1', 64); d2 text := repeat('2', 64); d3 text := repeat('3', 64);
   d4 text := repeat('4', 64); d5 text := repeat('5', 64); d6 text := repeat('6', 64);
   base jsonb := jsonb_build_object(
-    'full_name', 'Test Customer A', 'business_name', 'Alpha Test Ltd', 'email', 'test.customer.a@example.com',
+    'full_name', 'Test Customer A', 'business_name', 'Alpha Test Ltd', 'email', 'dbtest.customer.a@example.com',
     'phone', '+256 700 000 001', 'country', 'Uganda', 'preferred_channel', 'whatsapp',
     'service', 'print', 'description', 'TEST enquiry for Phase 4B database checks.', 'details', '{}'::jsonb);
 begin
@@ -56,16 +57,16 @@ begin
 
   -- S1-3: same details, different phone formatting and email case: not flagged, no duplicate customer.
   select * into r from submit_enquiry(base || jsonb_build_object(
-    'submission_key', gen_random_uuid(), 'email', 'TEST.Customer.A@Example.com', 'phone', '256700000001',
+    'submission_key', gen_random_uuid(), 'email', 'DBTEST.Customer.A@Example.com', 'phone', '256700000001',
     'full_name', ' test customer a '));
   select * into e from enquiries where id = r.enquiry_id;
-  select count(*) into n from customers where lower(email) = 'test.customer.a@example.com';
+  select count(*) into n from customers where lower(email) = 'dbtest.customer.a@example.com';
   assert r.customer_id = v_a and n = 1 and not e.needs_review, 'matching details not flagged';
   raise notice 'PASS S1-3 matching details are not flagged and no duplicate customer is created';
 
   -- Second fictional customer.
   select * into r from submit_enquiry(base || jsonb_build_object(
-    'submission_key', gen_random_uuid(), 'full_name', 'Test Customer B', 'email', 'test.customer.b@example.com',
+    'submission_key', gen_random_uuid(), 'full_name', 'Test Customer B', 'email', 'dbtest.customer.b@example.com',
     'phone', '+256 700 000 002', 'business_name', 'Beta Test Ltd'));
   v_b := r.customer_id;
   assert v_b <> v_a, 'customer B is separate';
@@ -184,7 +185,7 @@ begin
 
   -- C-1: constraints.
   begin
-    insert into portal_accounts (customer_id, email) values (v_a, 'dup@example.com');
+    insert into portal_accounts (customer_id, email) values (v_a, 'dbtest.dup@example.com');
     raise exception 'second account should fail';
   exception when unique_violation then null;
   end;
@@ -244,7 +245,7 @@ declare
   v_num text;
   had text;
   base jsonb := jsonb_build_object(
-    'full_name', 'Test Label Customer', 'business_name', '', 'email', 'test.label@example.com',
+    'full_name', 'Test Label Customer', 'business_name', '', 'email', 'dbtest.label@example.com',
     'phone', '+256 700 000 009', 'country', 'Uganda', 'preferred_channel', 'email',
     'service', 'print', 'description', 'TEST enquiry for reference label checks.', 'details', '{}'::jsonb);
 begin

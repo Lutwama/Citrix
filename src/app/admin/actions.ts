@@ -435,7 +435,7 @@ export async function saveSettingsAction(_: ActionState, form: FormData): Promis
 // Customer portal access (Phase 4B)
 // ---------------------------------------------------------------------------
 
-export type PortalLinkState = ActionState & { link?: string; whatsapp?: string; expires?: string };
+export type PortalLinkState = ActionState & { link?: string; linkId?: string; whatsapp?: string; expires?: string };
 
 type CustomerRow = { id: string; full_name: string; email: string; phone: string };
 type AccountRow = { id: string; status: string; auth_user_id: string | null; email: string };
@@ -519,6 +519,7 @@ export async function portalLinkAction(_: PortalLinkState, form: FormData): Prom
             ? "New invitation created. The previous link no longer works."
             : "Invitation created. Copy it or share it on WhatsApp.",
       link,
+      linkId: issued.link_id,
       whatsapp: whatsappShare(customer, link, kind),
       expires: issued.expires_at,
     };
