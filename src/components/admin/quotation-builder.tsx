@@ -313,7 +313,10 @@ export function QuotationBuilder({ initial, defaultTerms }: { initial: BuilderIn
             maxLength={5000}
             placeholder={defaultTerms || "Set default terms under Settings."}
           />
-          <Field.HelperText>Leave empty to use the default terms from Settings.</Field.HelperText>
+          <Field.HelperText>
+            Leave empty to use the default terms from Settings. The terms are saved with the quotation when it is
+            issued and cannot change afterwards.
+          </Field.HelperText>
         </Field.Root>
       </SimpleGrid>
 

@@ -299,7 +299,9 @@ export function describeActivity(action: string, details: Record<string, unknown
     case "quotation_updated":
       return "Quotation draft updated";
     case "quotation_issued":
-      return `Quotation ${d.number ?? ""} issued`;
+      return `Quotation ${d.number ?? ""} issued${d.terms_saved === true ? " with terms" : d.terms_saved === false ? " without terms" : ""}`;
+    case "settings_changed":
+      return `Quotation settings changed${d.by ? ` by ${d.by}` : ""}`;
     case "quotation_emailed":
       return `Quotation emailed to ${d.to}`;
     case "quotation_accepted":

@@ -7,8 +7,9 @@ import { QuotationNotice } from "@/emails/enquiry-emails";
 import { getSettings } from "@/lib/data";
 import { LINK_HOURS } from "@/lib/portal";
 import { PRIORITIES, STATUSES, statusLabel } from "@/lib/enquiry";
-import { fmtDate, money, whatsappDigits } from "@/lib/format";
+import { fmtDate, kampalaToday, money, whatsappDigits } from "@/lib/format";
 import { login, logout, requireAdmin } from "@/lib/server/auth";
+import { getSettingsRow } from "@/lib/server/admin-data";
 import { db } from "@/lib/server/db";
 import { sendCustomerEmail } from "@/lib/server/email";
 import { digest, portalBaseUrl } from "@/lib/server/portal-auth";
@@ -276,24 +277,26 @@ export async function issueQuotationAction(_: ActionState, form: FormData): Prom
     if (q.status !== "draft") return { error: "This quotation has already been issued." };
     if (!q.items.length) return { error: "Add at least one line before issuing." };
     if (!q.valid_until) return { error: "Set a validity date before issuing." };
-    const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
-    // Only update if still a draft, so it can't be issued twice.
-    const updated = await db.update(
+    // Issue date in Kampala time. Only update if still a draft, so it can't be
+    // issued twice. The database saves the effective terms with the quotation in
+    // this same update (migration 0007) and returns them.
+    const updated = await db.update<{ terms: string | null }>(
       "quotations",
       { id: `eq.${q.id}`, status: "eq.draft" },
       {
         status: "issued",
-        issue_date: today,
+        issue_date: kampalaToday(),
         issued_at: new Date().toISOString(),
       },
     );
     if (!updated.length) return { error: "This quotation has already been issued." };
+    const termsSaved = Boolean(updated[0]?.terms?.trim());
     await log({
       quotation_id: q.id,
       enquiry_id: q.enquiry_id,
       customer_id: q.customer_id,
       action: "quotation_issued",
-      details: { number: q.number },
+      details: { number: q.number, terms_saved: termsSaved },
     });
 
     if (q.enquiry_id) {
@@ -309,7 +312,7 @@ export async function issueQuotationAction(_: ActionState, form: FormData): Prom
       }
     }
 
-    let message = `Quotation ${q.number} issued.`;
+    let message = `Quotation ${q.number} issued ${termsSaved ? "with terms" : "without terms"}.`;
     if (sendEmail && q.customer?.email) {
       const settings = await getSettings();
       const pdf = await quotationPdf(q.id);
@@ -419,13 +422,33 @@ const settingsInput = z.object({
 });
 
 export async function saveSettingsAction(_: ActionState, form: FormData): Promise<ActionState> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const parsed = settingsInput.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: "Validity must be between 1 and 365 days." };
+  if (!parsed.success) {
+    const tooLong = parsed.error.issues.some((i) => i.path[0] === "quote_terms");
+    return { error: tooLong ? "Terms can be at most 5,000 characters." : "Validity must be between 1 and 365 days." };
+  }
   try {
+    const before = await getSettingsRow();
     await db.update("app_settings", { id: "eq.1" }, parsed.data);
+    // Settings history: who changed what, with the previous values, only when
+    // something actually changed. The Settings page lists the last 10.
+    const changes: Record<string, { from: string | number; to: string | number }> = {};
+    if ((before.quote_terms ?? "") !== parsed.data.quote_terms)
+      changes.quote_terms = { from: before.quote_terms ?? "", to: parsed.data.quote_terms };
+    if (Number(before.default_validity_days) !== parsed.data.default_validity_days)
+      changes.default_validity_days = {
+        from: Number(before.default_validity_days),
+        to: parsed.data.default_validity_days,
+      };
+    if (Object.keys(changes).length) {
+      await log({ action: "settings_changed", details: { by: admin.email, ...changes } });
+    }
     revalidatePath("/admin/settings");
-    return { ok: true, message: "Settings saved." };
+    return {
+      ok: true,
+      message: Object.keys(changes).length ? "Settings saved." : "Nothing changed.",
+    };
   } catch (e) {
     return failed(e);
   }

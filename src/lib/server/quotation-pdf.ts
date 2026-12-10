@@ -2,6 +2,7 @@ import "server-only";
 import { getSettings } from "@/lib/data";
 import { SERVICE_NAMES, type ServiceSlug } from "@/lib/enquiry";
 import { amountOnly, fmtDate, kampalaToday } from "@/lib/format";
+import { effectiveTerms } from "@/lib/quote-terms";
 import { siteUrl } from "@/lib/seo";
 import { getQuotation, getSettingsRow } from "./admin-data";
 import { renderQuotationPdf } from "./pdf";
@@ -48,7 +49,8 @@ export async function quotationPdf(id: string): Promise<Uint8Array | null> {
     discountAmount: q.discount_amount,
     total: q.total,
     notes: q.notes,
-    terms: q.terms?.trim() ? q.terms : appSettings.quote_terms,
+    // Drafts preview the default; issued quotations print only their saved terms.
+    terms: effectiveTerms(q, appSettings.quote_terms).text,
     company: {
       name: "Citrix Solutions Ltd",
       address: settings.address,

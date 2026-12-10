@@ -131,6 +131,8 @@ export type Quotation = {
   total: number;
   notes: string | null;
   terms: string | null;
+  /** When the terms were saved at issue (migration 0007); empty for drafts and older quotations. */
+  terms_saved_at?: string | null;
   issued_at: string | null;
   responded_at: string | null;
   created_at: string;
@@ -363,6 +365,16 @@ export async function listFollowUps(view: "open" | "done") {
     done_at: view === "open" ? "is.null" : "not.is.null",
     order: view === "open" ? "due_at.asc" : "done_at.desc",
     limit: 200,
+  });
+  return data;
+}
+
+/** The most recent changes to the quotation settings, newest first. */
+export async function listSettingsHistory(limit = 10) {
+  const { data } = await db.select<Activity>("activity_log", {
+    action: "eq.settings_changed",
+    order: "created_at.desc",
+    limit,
   });
   return data;
 }

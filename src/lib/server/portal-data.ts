@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { kampalaToday, type Currency } from "@/lib/format";
+import { effectiveTerms } from "@/lib/quote-terms";
 import {
   CUSTOMER_QUOTE_STATUSES,
   OPEN_REQUEST_STATUSES,
@@ -250,10 +251,9 @@ export async function getMyQuotation(number: string) {
     ...(await myQuotes(s)),
   });
   if (!q) notFound();
-  // The same default terms that the PDF prints when a quotation has none.
-  const terms = q.terms?.trim()
-    ? q.terms
-    : ((await db.one<{ quote_terms: string }>("app_settings", { select: "quote_terms", id: "eq.1" }))?.quote_terms ?? "");
+  // Customers only see issued, accepted or declined quotations, which show the
+  // terms stored on them and never the current default (same rule as the PDF).
+  const terms = effectiveTerms({ status: q.status, terms: q.terms }, null).text ?? "";
   const today = kampalaToday();
   return {
     ...toQuoteRow(q, today),

@@ -3,7 +3,8 @@ import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import { SettingsForm } from "@/components/admin/forms";
 import { KeyValue, PageHeader, Panel } from "@/components/admin/ui";
-import { getSettingsRow } from "@/lib/server/admin-data";
+import { fmtDateTime } from "@/lib/format";
+import { getSettingsRow, listSettingsHistory } from "@/lib/server/admin-data";
 import { CSV_TABLES } from "@/lib/server/backup";
 import { emailStatus } from "@/lib/server/email";
 
@@ -17,8 +18,39 @@ function OnOff({ on, onLabel = "On", offLabel = "Off" }: { on: boolean; onLabel?
   );
 }
 
+type Change = { from?: unknown; to?: unknown };
+
+/** One settings change: who, when, and what it was before. */
+function HistoryEntry({ at, details }: { at: string; details: Record<string, unknown> }) {
+  const terms = details.quote_terms as Change | undefined;
+  const validity = details.default_validity_days as Change | undefined;
+  return (
+    <Stack gap={1} borderTopWidth="1px" borderColor="line" pt={3}>
+      <Text fontSize="sm" color="ink">
+        <Text as="span" fontWeight="600">
+          {fmtDateTime(at)}
+        </Text>{" "}
+        · {String(details.by ?? "Unknown")}
+      </Text>
+      {validity && (
+        <Text fontSize="sm" color="fg.muted">
+          Default validity: {String(validity.from)} → {String(validity.to)} days
+        </Text>
+      )}
+      {terms && (
+        <details>
+          <summary style={{ cursor: "pointer", fontSize: "0.875rem" }}>Default terms changed: show previous text</summary>
+          <Text fontSize="sm" color="fg.muted" whiteSpace="pre-wrap" mt={2}>
+            {String(terms.from ?? "") || "(empty)"}
+          </Text>
+        </details>
+      )}
+    </Stack>
+  );
+}
+
 export default async function SettingsPage() {
-  const s = await getSettingsRow();
+  const [s, history] = await Promise.all([getSettingsRow(), listSettingsHistory(10)]);
   return (
     <>
       <PageHeader
@@ -28,6 +60,18 @@ export default async function SettingsPage() {
       <Stack gap={6}>
         <Panel title="Quotations">
           <SettingsForm terms={s.quote_terms} validity={s.default_validity_days} />
+        </Panel>
+        <Panel title="Settings history">
+          <Stack gap={3}>
+            <Text fontSize="sm" color="fg.muted">
+              {history[0]
+                ? `Last changed by ${String(history[0].details.by ?? "unknown")} on ${fmtDateTime(history[0].created_at)}. The last 10 changes are listed.`
+                : "No changes recorded yet. Changes made from this page are listed here, up to the last 10."}
+            </Text>
+            {history.map((h) => (
+              <HistoryEntry key={h.id} at={h.created_at} details={h.details} />
+            ))}
+          </Stack>
         </Panel>
         <Panel title="Backups">
           <Stack gap={4}>

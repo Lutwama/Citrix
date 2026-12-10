@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Field, HStack, Input, NativeSelect, SimpleGrid, Stack, Text, Textarea } from "@chakra-ui/react";
+import { Box, Button, Field, HStack, Input, NativeSelect, SimpleGrid, Stack, Text, Textarea } from "@chakra-ui/react";
 import { Check, LogIn } from "lucide-react";
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
@@ -16,6 +16,7 @@ import {
   type ActionState,
 } from "@/app/admin/actions";
 import { PRIORITIES, STATUSES } from "@/lib/enquiry";
+import type { EffectiveTerms } from "@/lib/quote-terms";
 
 // Small client forms for the dashboard. Each posts to a server action that
 // checks the admin session and validates its input.
@@ -197,12 +198,42 @@ export function FollowUpForm({
   );
 }
 
-export function IssueQuotationForm({ id, canEmail, emailNote }: { id: string; canEmail: boolean; emailNote: string }) {
+export function IssueQuotationForm({
+  id,
+  canEmail,
+  emailNote,
+  terms,
+}: {
+  id: string;
+  canEmail: boolean;
+  emailNote: string;
+  terms: EffectiveTerms;
+}) {
   const [state, action] = useActionState(issueQuotationAction, initial);
   return (
     <form action={action}>
       <Stack gap={3}>
         <input type="hidden" name="id" value={id} />
+        {terms.text ? (
+          <Box borderWidth="1px" borderColor="line" rounded="md" p={3}>
+            <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.06em" color="fg.muted" fontWeight="600">
+              Terms that will be saved
+            </Text>
+            <Text fontSize="xs" color="fg.muted" mb={1}>
+              {terms.source === "own" ? "This quotation's terms" : "Default terms from Settings"}
+            </Text>
+            <Text fontSize="sm" color="ink" whiteSpace="pre-wrap" maxH="160px" overflowY="auto">
+              {terms.text}
+            </Text>
+          </Box>
+        ) : (
+          <Box role="status" bg="yellow.50" borderWidth="1px" borderColor="yellow.300" rounded="md" p={3}>
+            <Text fontSize="sm" color="yellow.900">
+              This quotation has no terms. It will be issued without a Terms section, and terms cannot be added after
+              issuing. To add terms, edit the draft or set default terms in Settings.
+            </Text>
+          </Box>
+        )}
         {canEmail ? (
           <HStack as="label" gap={2} fontSize="sm" cursor="pointer">
             <input type="checkbox" name="send_email" defaultChecked />
@@ -251,7 +282,10 @@ export function SettingsForm({ terms, validity }: { terms: string; validity: num
         <Field.Root>
           <Field.Label>Default quotation terms and conditions</Field.Label>
           <Textarea name="quote_terms" defaultValue={terms} rows={8} maxLength={5000} />
-          <Field.HelperText>Printed on every quotation PDF unless a quotation has its own terms.</Field.HelperText>
+          <Field.HelperText>
+            Used by quotations without terms of their own, and saved with each quotation when it is issued. Changing
+            them later does not change quotations already issued.
+          </Field.HelperText>
         </Field.Root>
         <Field.Root maxW="xs">
           <Field.Label>Default validity (days)</Field.Label>

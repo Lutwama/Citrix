@@ -9,6 +9,7 @@ import { IssueQuotationForm, RespondQuotationForm } from "@/components/admin/for
 import { QuotationBuilder } from "@/components/admin/quotation-builder";
 import { describeActivity, KeyValue, PageHeader, Panel, QuoteStatusBadge, TextLink } from "@/components/admin/ui";
 import { amountOnly, fmtDate, fmtDateTime, money, whatsappDigits } from "@/lib/format";
+import { effectiveTerms } from "@/lib/quote-terms";
 import { getQuotation, getSettingsRow } from "@/lib/server/admin-data";
 import { emailStatus } from "@/lib/server/email";
 
@@ -29,6 +30,8 @@ export default async function QuotationPage({ params }: Props) {
   const { quotation: q, activity } = found;
   const c = q.customer;
   const isDraft = q.status === "draft";
+  // The same rule as the PDF and the customer portal.
+  const terms = effectiveTerms(q, settings.quote_terms);
   const pdfHref = `/admin/quotations/${q.id}/pdf`;
   const waText = `Hello ${c?.full_name.split(" ")[0] ?? ""}, here is quotation ${q.number} from Citrix Solutions for ${money(q.total, q.currency)}, valid until ${fmtDate(q.valid_until)}. I'm attaching the PDF.`;
   const waHref = c ? `https://wa.me/${whatsappDigits(c.phone)}?text=${encodeURIComponent(waText)}` : "";
@@ -155,12 +158,19 @@ export default async function QuotationPage({ params }: Props) {
                   <Text>{money(q.total, q.currency)}</Text>
                 </Flex>
               </Stack>
-              {(q.notes || q.terms) && (
-                <Stack gap={4} mt={6}>
-                  {q.notes && <KeyValue label="Notes">{q.notes}</KeyValue>}
-                  {q.terms && <KeyValue label="Terms & conditions">{q.terms}</KeyValue>}
-                </Stack>
-              )}
+              <Stack gap={4} mt={6}>
+                {q.notes && <KeyValue label="Notes">{q.notes}</KeyValue>}
+                <KeyValue label="Terms & conditions">
+                  {terms.text ?? (
+                    <Text as="span" color="fg.muted">
+                      None
+                    </Text>
+                  )}
+                </KeyValue>
+                <Text fontSize="xs" color="fg.muted" mt={-2}>
+                  {terms.note}
+                </Text>
+              </Stack>
             </Panel>
           )}
           <Panel title="History">
@@ -186,6 +196,7 @@ export default async function QuotationPage({ params }: Props) {
               </Text>
               <IssueQuotationForm
                 id={q.id}
+                terms={terms}
                 canEmail={emailStatus.customerEmails && Boolean(c?.email)}
                 emailNote={emailNote}
               />
