@@ -16,7 +16,7 @@ export default async function ThankYouPage({ searchParams }: Props) {
   const { ref = "", service = "" } = await searchParams;
   const settings = await getSettings();
   // Only show something that looks like one of our references.
-  const reference = /^CS-\d{4}-\d{5}$/.test(ref) ? ref : "";
+  const reference = /^(TEST-)?CS-\d{4}-\d{5}$/.test(ref) ? ref : "";
   const serviceName = SERVICE_NAMES[service as ServiceSlug];
   const message = reference
     ? `Hello Citrix Solutions! I've just sent enquiry ${reference}${serviceName ? ` (${serviceName})` : ""}.`

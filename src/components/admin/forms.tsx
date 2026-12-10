@@ -10,6 +10,7 @@ import {
   issueQuotationAction,
   loginAction,
   respondQuotationAction,
+  reviewEnquiryAction,
   saveSettingsAction,
   updateEnquiryAction,
   type ActionState,
@@ -262,5 +263,33 @@ export function SettingsForm({ terms, validity }: { terms: string; validity: num
         </HStack>
       </Stack>
     </form>
+  );
+}
+
+/** Flagged enquiry (S1): apply the submitted details to the customer, or keep the profile as it is. */
+export function ReviewEnquiryForm({ id, canApply }: { id: string; canApply: boolean }) {
+  const [state, action] = useActionState(reviewEnquiryAction, initial);
+  return (
+    <Stack gap={3}>
+      <HStack gap={2} flexWrap="wrap">
+        {canApply && (
+          <form action={action}>
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="apply" value="true" />
+            <Submit size="sm" variant="outline">
+              Update customer profile with these details
+            </Submit>
+          </form>
+        )}
+        <form action={action}>
+          <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="apply" value="false" />
+          <Submit size="sm">
+            <Check size={14} /> Keep profile, mark reviewed
+          </Submit>
+        </form>
+      </HStack>
+      <ActionMessage state={state} />
+    </Stack>
   );
 }

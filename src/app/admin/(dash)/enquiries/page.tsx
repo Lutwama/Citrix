@@ -1,4 +1,4 @@
-import { HStack, Table, Text } from "@chakra-ui/react";
+import { Badge, HStack, Table, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import { FilterDate, FilterForm, FilterSearch, FilterSelect } from "@/components/admin/filters";
 import { EmptyState, PageHeader, Pager, Panel, PriorityBadge, StatusBadge, TextLink } from "@/components/admin/ui";
@@ -31,7 +31,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
       sp.status,
       STATUSES.map((s) => s.value),
     ),
-    view: pick(sp.view, ["pending", "open"]),
+    view: pick(sp.view, ["pending", "open", "review"]),
     priority: pick(
       sp.priority,
       PRIORITIES.map((p) => p.value),
@@ -52,7 +52,9 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
         description={
           filters.view === "pending"
             ? "Showing pending enquiries (being reviewed, quoted or approved)."
-            : "Every enquiry submitted on the website."
+            : filters.view === "review"
+              ? "Showing enquiries from existing customers whose submitted details need checking."
+              : "Every enquiry submitted on the website."
         }
       />
       <FilterForm action="/admin/enquiries" clearHref={filtered ? "/admin/enquiries" : undefined}>
@@ -93,6 +95,11 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
                   <Table.Row key={e.id}>
                     <Table.Cell whiteSpace="nowrap">
                       <TextLink href={`/admin/enquiries/${e.id}`}>{e.reference}</TextLink>
+                      {e.needs_review && (
+                        <Badge ml={2} colorPalette="orange" variant="subtle" size="sm">
+                          Review
+                        </Badge>
+                      )}
                     </Table.Cell>
                     <Table.Cell>
                       <Text color="ink" fontWeight="500">

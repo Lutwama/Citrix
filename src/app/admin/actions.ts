@@ -5,11 +5,14 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { QuotationNotice } from "@/emails/enquiry-emails";
 import { getSettings } from "@/lib/data";
+import { LINK_HOURS } from "@/lib/portal";
 import { PRIORITIES, STATUSES, statusLabel } from "@/lib/enquiry";
-import { fmtDate, money } from "@/lib/format";
+import { fmtDate, money, whatsappDigits } from "@/lib/format";
 import { login, logout, requireAdmin } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { sendCustomerEmail } from "@/lib/server/email";
+import { digest, portalBaseUrl } from "@/lib/server/portal-auth";
+import { AuthApiError, generateLink, setUserBanned } from "@/lib/server/supabase-auth";
 import { quotationPdf } from "@/lib/server/quotation-pdf";
 
 // Every action checks the admin session first. Inputs are validated with Zod,
@@ -423,6 +426,205 @@ export async function saveSettingsAction(_: ActionState, form: FormData): Promis
     await db.update("app_settings", { id: "eq.1" }, parsed.data);
     revalidatePath("/admin/settings");
     return { ok: true, message: "Settings saved." };
+  } catch (e) {
+    return failed(e);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Customer portal access (Phase 4B)
+// ---------------------------------------------------------------------------
+
+export type PortalLinkState = ActionState & { link?: string; linkId?: string; whatsapp?: string; expires?: string };
+
+type CustomerRow = { id: string; full_name: string; email: string; phone: string };
+type AccountRow = { id: string; status: string; auth_user_id: string | null; email: string };
+
+const adminEmail = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
+
+function whatsappShare(c: CustomerRow, link: string, kind: "invite" | "reset") {
+  const first = c.full_name.split(/\s+/)[0];
+  const text =
+    kind === "invite"
+      ? `Hello ${first}, this is Citrix Solutions. Here is your secure link to set up your customer portal account:\n\n${link}\n\nThe link works once and expires in ${LINK_HOURS} hours. Please don't share it.`
+      : `Hello ${first}, this is Citrix Solutions. Here is your secure link to choose a new portal password:\n\n${link}\n\nThe link works once and expires in ${LINK_HOURS} hours. Please don't share it.`;
+  return `https://wa.me/${whatsappDigits(c.phone)}?text=${encodeURIComponent(text)}`;
+}
+
+/** Creates (or re-sends) an invitation, or a password-reset link, and returns it once for copying. */
+export async function portalLinkAction(_: PortalLinkState, form: FormData): Promise<PortalLinkState> {
+  await requireAdmin();
+  const parsed = z.object({ customer_id: uuid, kind: z.enum(["invite", "reset"]) }).safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: "Invalid request." };
+  const { customer_id, kind } = parsed.data;
+
+  try {
+    const customer = await db.one<CustomerRow>("customers", {
+      select: "id,full_name,email,phone",
+      id: `eq.${customer_id}`,
+    });
+    if (!customer) return { error: "Customer not found." };
+    const email = customer.email.trim().toLowerCase();
+    if (email === adminEmail) {
+      return { error: "This email belongs to the administrator and cannot be given customer portal access." };
+    }
+    const account = await db.one<AccountRow>("portal_accounts", {
+      select: "id,status,auth_user_id,email",
+      customer_id: `eq.${customer_id}`,
+    });
+    if (account?.status === "disabled") return { error: "Portal access is disabled. Re-enable it first." };
+    if (kind === "invite" && account?.status === "active") {
+      return { error: "This customer already has an active account. Send a password reset link instead." };
+    }
+    if (kind === "reset" && (account?.status !== "active" || !account.auth_user_id)) {
+      return { error: "Password reset links are only for active accounts. Send an invitation instead." };
+    }
+
+    let generated: { userId: string; hashedToken: string };
+    try {
+      generated = await generateLink(kind === "invite" ? "invite" : "recovery", account?.email ?? email);
+    } catch (e) {
+      if (e instanceof AuthApiError && (e.code === "email_exists" || e.status === 422)) {
+        return {
+          error:
+            "This email already has a sign-in account that is not linked to this customer. Check the email address, or contact support.",
+        };
+      }
+      throw e;
+    }
+    if (account?.auth_user_id && account.auth_user_id !== generated.userId) {
+      return { error: "The sign-in account doesn't match this customer. Nothing was changed." };
+    }
+
+    const rows = await db.rpc<{ link_id: string; expires_at: string; resent: boolean }[]>("portal_issue_link", {
+      p: {
+        customer_id,
+        auth_user_id: generated.userId,
+        kind,
+        token_digest: digest(generated.hashedToken),
+        hours: LINK_HOURS,
+      },
+    });
+    const issued = rows[0];
+    if (!issued) throw new Error("No link recorded");
+    // The link is shown to the administrator once and never stored or logged.
+    const link = `${portalBaseUrl()}/portal/accept?i=${issued.link_id}&t=${generated.hashedToken}`;
+    revalidatePath(`/admin/customers/${customer_id}`);
+    return {
+      ok: true,
+      message:
+        kind === "reset"
+          ? "Password reset link created. Copy it or share it on WhatsApp."
+          : issued.resent
+            ? "New invitation created. The previous link no longer works."
+            : "Invitation created. Copy it or share it on WhatsApp.",
+      link,
+      linkId: issued.link_id,
+      whatsapp: whatsappShare(customer, link, kind),
+      expires: issued.expires_at,
+    };
+  } catch (e) {
+    return portalFailed(e);
+  }
+}
+
+function portalFailed(e: unknown): ActionState {
+  console.error("[portal admin]", e instanceof Error ? e.message : e);
+  const msg = e instanceof Error ? e.message : "";
+  if (/already has an active|disabled|only for active|mismatch|not found/i.test(msg)) return { error: msg + "." };
+  return { error: "Something went wrong. Please try again." };
+}
+
+/** Disables or re-enables a customer's portal access. */
+export async function portalAccessAction(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const parsed = z
+    .object({ customer_id: uuid, enabled: z.enum(["true", "false"]) })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: "Invalid request." };
+  const enabled = parsed.data.enabled === "true";
+  try {
+    const account = await db.one<AccountRow>("portal_accounts", {
+      select: "id,status,auth_user_id,email",
+      customer_id: `eq.${parsed.data.customer_id}`,
+    });
+    if (!account) return { error: "This customer has no portal account." };
+    // Supabase refuses sign-in for banned users; the website also checks the account on every request.
+    let banNote = "";
+    if (account.auth_user_id) {
+      try {
+        await setUserBanned(account.auth_user_id, !enabled);
+      } catch (e) {
+        console.error("[portal ban]", e instanceof Error ? e.message : e);
+        banNote = " (Supabase Auth could not be updated; the website still blocks access.)";
+        if (enabled) return { error: "Supabase Auth could not re-enable the sign-in. Please try again." };
+      }
+    }
+    await db.rpc("portal_set_access", { p_account: account.id, p_enabled: enabled });
+    revalidatePath(`/admin/customers/${parsed.data.customer_id}`);
+    return {
+      ok: true,
+      message: enabled
+        ? "Portal access re-enabled."
+        : `Portal access disabled. The customer has been signed out everywhere.${banNote}`,
+    };
+  } catch (e) {
+    return portalFailed(e);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Enquiries flagged for review (S1): the customer profile only changes here
+// ---------------------------------------------------------------------------
+
+export async function reviewEnquiryAction(_: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const parsed = z.object({ id: uuid, apply: z.enum(["true", "false"]) }).safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: "Invalid request." };
+  const { id } = parsed.data;
+  const apply = parsed.data.apply === "true";
+  try {
+    const e = await db.one<{
+      customer_id: string;
+      customer_name: string;
+      business_name: string | null;
+      customer_phone: string | null;
+      customer_country: string | null;
+      customer_preferred_channel: string | null;
+      needs_review: boolean;
+      reference: string;
+    }>("enquiries", {
+      select:
+        "customer_id,customer_name,business_name,customer_phone,customer_country,customer_preferred_channel,needs_review,reference",
+      id: `eq.${id}`,
+    });
+    if (!e) return { error: "Enquiry not found." };
+    if (apply) {
+      if (!e.customer_phone || !e.customer_country || !e.customer_preferred_channel) {
+        return { error: "This enquiry has no submitted contact details to apply." };
+      }
+      await db.update(
+        "customers",
+        { id: `eq.${e.customer_id}` },
+        {
+          full_name: e.customer_name,
+          phone: e.customer_phone,
+          country: e.customer_country,
+          preferred_channel: e.customer_preferred_channel,
+          ...(e.business_name ? { business_name: e.business_name } : {}),
+        },
+      );
+      await log({
+        enquiry_id: id,
+        customer_id: e.customer_id,
+        action: "customer_profile_updated",
+        details: { from_enquiry: e.reference },
+      });
+    }
+    await db.update("enquiries", { id: `eq.${id}` }, { needs_review: false, reviewed_at: new Date().toISOString() });
+    if (!apply) await log({ enquiry_id: id, customer_id: e.customer_id, action: "enquiry_review_cleared" });
+    revalidatePath(`/admin/enquiries/${id}`);
+    return { ok: true, message: apply ? "Customer profile updated from this enquiry." : "Marked as reviewed." };
   } catch (e) {
     return failed(e);
   }

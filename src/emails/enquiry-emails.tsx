@@ -208,3 +208,39 @@ export function BackupNotice({
     </Html>
   );
 }
+
+/** Short notice for the team, e.g. a customer asking for a portal password reset. */
+export function TeamNotice({
+  heading,
+  text,
+  rows,
+  buttonLabel,
+  buttonUrl,
+}: {
+  heading: string;
+  text: string;
+  rows: [string, string | undefined | null][];
+  buttonLabel: string;
+  buttonUrl: string;
+}) {
+  return (
+    <Html>
+      <Head />
+      <Preview>{heading}</Preview>
+      <Body style={body}>
+        <Container style={card}>
+          <Header />
+          <Heading as="h2" style={{ color: brand.ink, fontSize: 20 }}>
+            {heading}
+          </Heading>
+          <Text style={value}>{text}</Text>
+          <Rows rows={rows} />
+          <Hr />
+          <Button href={buttonUrl} style={button}>
+            {buttonLabel}
+          </Button>
+        </Container>
+      </Body>
+    </Html>
+  );
+}

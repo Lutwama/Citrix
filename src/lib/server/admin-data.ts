@@ -34,8 +34,36 @@ export type Enquiry = {
   customer_name: string;
   customer_email: string;
   business_name: string | null;
+  // What the enquiry form submitted (Phase 4B). Older enquiries have nulls.
+  customer_phone: string | null;
+  customer_country: string | null;
+  customer_preferred_channel: string | null;
+  needs_review: boolean;
+  review_reason: string | null;
+  reviewed_at: string | null;
   created_at: string;
   updated_at: string;
+};
+
+export type PortalAccount = {
+  id: string;
+  customer_id: string;
+  auth_user_id: string | null;
+  email: string;
+  status: "invited" | "active" | "disabled";
+  invited_at: string;
+  activated_at: string | null;
+  disabled_at: string | null;
+  last_sign_in_at: string | null;
+};
+
+export type PortalLink = {
+  id: string;
+  kind: "invite" | "reset";
+  status: "pending" | "used" | "revoked";
+  expires_at: string;
+  created_at: string;
+  used_at: string | null;
 };
 
 export type Attachment = {
@@ -164,7 +192,7 @@ export async function listEnquiries(f: {
   page?: number;
 }) {
   const query: Query = {
-    select: "id,reference,service,status,priority,customer_name,business_name,customer_email,created_at",
+    select: "id,reference,service,status,priority,customer_name,business_name,customer_email,needs_review,created_at",
     order: "created_at.desc",
     limit: PAGE,
     offset: Math.max(0, (f.page ?? 1) - 1) * PAGE,
@@ -173,6 +201,7 @@ export async function listEnquiries(f: {
   if (f.status) query.status = `eq.${f.status}`;
   else if (f.view === "pending") query.status = `in.(${PENDING.join(",")})`;
   else if (f.view === "open") query.status = `not.in.(completed,declined,cancelled)`;
+  if (f.view === "review") query.needs_review = "is.true";
   if (f.priority) query.priority = `eq.${f.priority}`;
   const created: string[] = [];
   if (f.from) created.push(`created_at.gte.${f.from}T00:00:00+03:00`);
@@ -235,9 +264,9 @@ export async function listCustomers(f: { q?: string; page?: number }) {
 export async function getCustomer(id: string) {
   const customer = await db.one<Customer>("customers", { id: `eq.${id}` });
   if (!customer) return null;
-  const [enquiries, quotations, notes, followUps, activity] = await Promise.all([
+  const [enquiries, quotations, notes, followUps, activity, portal] = await Promise.all([
     db.select<Enquiry>("enquiries", {
-      select: "id,reference,service,status,priority,created_at",
+      select: "id,reference,service,status,priority,needs_review,created_at",
       customer_id: `eq.${id}`,
       order: "created_at.desc",
     }),
@@ -253,15 +282,33 @@ export async function getCustomer(id: string) {
       order: "due_at.desc",
     }),
     db.select<Activity>("activity_log", { customer_id: `eq.${id}`, order: "created_at.desc", limit: 100 }),
+    getPortalAccess(id),
   ]);
   return {
     customer,
+    portal,
     enquiries: enquiries.data,
     quotations: quotations.data.map((q) => ({ ...q, total: num(q.total) })),
     notes: notes.data,
     followUps: followUps.data,
     activity: activity.data,
   };
+}
+
+/** Portal account and its recent links for a customer (no link secrets are stored). */
+export async function getPortalAccess(customerId: string) {
+  const account = await db.one<PortalAccount>("portal_accounts", {
+    select: "id,customer_id,auth_user_id,email,status,invited_at,activated_at,disabled_at,last_sign_in_at",
+    customer_id: `eq.${customerId}`,
+  });
+  if (!account) return { account: null, links: [] as PortalLink[] };
+  const { data: links } = await db.select<PortalLink>("portal_links", {
+    select: "id,kind,status,expires_at,created_at,used_at",
+    portal_account_id: `eq.${account.id}`,
+    order: "created_at.desc",
+    limit: 5,
+  });
+  return { account, links };
 }
 
 export async function listQuotations(f: { status?: string; currency?: string; q?: string; page?: number }) {
