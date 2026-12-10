@@ -14,6 +14,7 @@ import {
   isPortalConfigured,
   overLimit,
   portalBaseUrl,
+  requirePortal,
   startPortalSession,
   type PortalAccountRow,
 } from "@/lib/server/portal-auth";
@@ -231,6 +232,88 @@ export async function forgotPasswordAction(_: PortalState, form: FormData): Prom
     }),
   );
   return done;
+}
+
+// ---------------------------------------------------------------------------
+// Change password while signed in (Phase 4C, D3). The current password is
+// checked by Supabase Auth itself; the new one must meet the same rules as an
+// invitation or reset. Afterwards every other device is signed out and this
+// one gets a fresh session. Passwords are never logged or put in a message.
+// ---------------------------------------------------------------------------
+
+export async function changePasswordAction(_: PortalState, form: FormData): Promise<PortalState> {
+  if (!isPortalConfigured) return NOT_READY;
+  const session = await requirePortal();
+  const current = String(form.get("current") ?? "");
+  const password = String(form.get("password") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+
+  if (await overLimit("portal_password", 5, 15 * 60, session.accountId)) return BUSY;
+
+  if (!current) return { error: "Enter your current password." };
+  if (password !== confirm) return { error: "The two new passwords don't match." };
+  if (password === current) return { error: "Choose a new password that is different from your current one." };
+  const problem = passwordProblem(password, session.email);
+  if (problem) return { error: problem };
+
+  let accessToken: string;
+  try {
+    const auth = await signInWithPassword(session.email, current);
+    accessToken = auth.access_token;
+    if (auth.user.id !== session.authUserId) {
+      await revokeSessions(accessToken);
+      console.error("[portal change password] Auth user does not match the portal account");
+      return { error: "We couldn't change your password. Please sign out, sign in again and retry." };
+    }
+  } catch (e) {
+    if (e instanceof AuthApiError && e.code === "user_banned") return DISABLED;
+    if (!(e instanceof AuthApiError) || e.status >= 500) {
+      console.error("[portal change password sign-in]", e);
+      return { error: "We couldn't check your current password just now. Please try again in a few minutes." };
+    }
+    return { error: "Your current password is incorrect." };
+  }
+
+  try {
+    await updatePassword(accessToken, password);
+  } catch (e) {
+    await revokeSessions(accessToken);
+    if (e instanceof AuthApiError && (e.code === "weak_password" || e.status === 422)) {
+      return { error: "That password wasn't accepted. Please choose a longer password with letters and numbers." };
+    }
+    console.error("[portal change password update]", e);
+    return { error: "We couldn't change your password just now. Your current password still works." };
+  }
+  // Ends every Supabase session of this user, including the one used above.
+  await revokeSessions(accessToken);
+
+  // Sign out every other device (their cookies carry the old session version),
+  // then give this device a new session.
+  let othersSignedOut = true;
+  try {
+    await db.rpc("portal_end_sessions", { p_account: session.accountId });
+    const account = await db.one<PortalAccountRow>("portal_accounts", {
+      select: "id,customer_id,auth_user_id,email,status,session_version",
+      id: `eq.${session.accountId}`,
+    });
+    if (!account || account.status !== "active" || !account.auth_user_id) throw new Error("account not active");
+    await startPortalSession({
+      id: account.id,
+      auth_user_id: account.auth_user_id,
+      session_version: account.session_version,
+    });
+  } catch (e) {
+    othersSignedOut = false;
+    console.error("[portal change password sessions]", e);
+  }
+  await log(session.customerId, "portal_password_changed");
+
+  return othersSignedOut
+    ? { message: "Your password has been changed. Any other devices signed in to your account have been signed out." }
+    : {
+        message:
+          "Your password has been changed. Please sign out and sign in again with your new password on this and any other device.",
+      };
 }
 
 // ---------------------------------------------------------------------------

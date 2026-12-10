@@ -46,6 +46,7 @@ export type PortalAccountRow = {
 export type PortalSession = {
   accountId: string;
   customerId: string;
+  authUserId: string;
   email: string;
   name: string;
   business: string | null;
@@ -89,6 +90,7 @@ export async function getPortalSession(): Promise<PortalSession | null> {
   return {
     accountId: account.id,
     customerId: account.customer_id,
+    authUserId: token.u,
     email: account.email,
     name: account.customer?.full_name ?? "",
     business: account.customer?.business_name ?? null,

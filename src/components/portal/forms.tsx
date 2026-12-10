@@ -5,6 +5,7 @@ import { Eye, EyeOff, KeyRound, LogIn, LogOut, Send } from "lucide-react";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
+  changePasswordAction,
   forgotPasswordAction,
   portalLoginAction,
   portalLogoutAction,
@@ -113,6 +114,28 @@ export function SetPasswordForm({
         <PortalMessage state={state} />
         <Submit>
           <KeyRound size={18} /> {submitLabel}
+        </Submit>
+      </Stack>
+    </form>
+  );
+}
+
+export function ChangePasswordForm({ email }: { email: string }) {
+  const [state, action] = useActionState(changePasswordAction, initial);
+  return (
+    <form action={action}>
+      <Stack gap={4} maxW="md">
+        {/* Lets password managers update the saved login for the right email. */}
+        <input type="text" name="username" autoComplete="username" value={email} readOnly hidden />
+        <PasswordInput name="current" autoComplete="current-password" label="Current password" />
+        <PasswordInput name="password" autoComplete="new-password" label="New password" />
+        <Text fontSize="xs" color="fg.muted" mt={-2}>
+          {PASSWORD_HINT}
+        </Text>
+        <PasswordInput name="confirm" autoComplete="new-password" label="Confirm new password" />
+        <PortalMessage state={state} />
+        <Submit>
+          <KeyRound size={18} /> Change password
         </Submit>
       </Stack>
     </form>
