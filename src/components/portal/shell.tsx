@@ -5,7 +5,16 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/ui/logo";
 
 /** Page frame for the customer portal: brand bar, content, small footer. */
-export function PortalFrame({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
+export function PortalFrame({
+  children,
+  actions,
+  nav,
+}: {
+  children: ReactNode;
+  actions?: ReactNode;
+  /** Dashboard tabs, shown under the brand bar for signed-in customers. */
+  nav?: ReactNode;
+}) {
   return (
     <Flex minH="100dvh" direction="column" bg="surface.mist">
       <Box as="header" bg="surface" borderBottomWidth="1px" borderColor="line">
@@ -22,6 +31,7 @@ export function PortalFrame({ children, actions }: { children: ReactNode; action
             </Flex>
           </Flex>
         </Container>
+        {nav}
       </Box>
       <Box as="main" flex="1">
         {children}

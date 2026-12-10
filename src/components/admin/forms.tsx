@@ -271,6 +271,10 @@ export function ReviewEnquiryForm({ id, canApply }: { id: string; canApply: bool
   const [state, action] = useActionState(reviewEnquiryAction, initial);
   return (
     <Stack gap={3}>
+      <Text fontSize="sm" color="fg.muted">
+        Once reviewed, this request (and any quotation issued for it) appears in the customer&apos;s portal if they
+        have an account.
+      </Text>
       <HStack gap={2} flexWrap="wrap">
         {canApply && (
           <form action={action}>

@@ -328,6 +328,8 @@ export function describeActivity(action: string, details: Record<string, unknown
       return "Signed in to the customer portal";
     case "portal_signed_out":
       return "Signed out of the customer portal";
+    case "portal_password_changed":
+      return "Changed their customer portal password";
     case "portal_reset_requested":
       return "Customer asked for a portal password reset";
     case "portal_disabled":
