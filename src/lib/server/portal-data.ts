@@ -9,7 +9,7 @@ import {
   quoteView,
   type QuoteView,
 } from "@/lib/portal-status";
-import { db, type Query } from "./db";
+import { db, DbError, type Query } from "./db";
 import { requirePortal, type PortalSession } from "./portal-auth";
 
 // Everything the customer portal shows comes through this module (Phase 4C).
@@ -95,6 +95,20 @@ function toQuoteRow(q: RawQuote, today: string): MyQuoteRow {
   };
 }
 
+/**
+ * A page of rows with the total. A page past the end (for example ?page=9 with
+ * only two rows) is answered by the database with 416; treat it as empty so
+ * the page shows "No more ..." instead of an error.
+ */
+async function selectPage<T>(table: string, query: Query) {
+  try {
+    return await db.select<T>(table, query, { count: true });
+  } catch (e) {
+    if (e instanceof DbError && e.status === 416) return { data: [] as T[], total: 0 };
+    throw e;
+  }
+}
+
 const pageNumber = (raw: string | undefined) => {
   const n = Number(raw);
   return Number.isInteger(n) && n >= 1 && n <= 1000 ? n : 1;
@@ -148,17 +162,13 @@ export async function getMyOverview() {
 export async function listMyRequests(rawPage?: string) {
   const s = await requirePortal();
   const page = pageNumber(rawPage);
-  const { data, total } = await db.select<MyRequestRow>(
-    "enquiries",
-    {
-      select: REQUEST_LIST,
-      ...visibleRequests(s),
-      order: "created_at.desc",
-      limit: PORTAL_PAGE,
-      offset: (page - 1) * PORTAL_PAGE,
-    },
-    { count: true },
-  );
+  const { data, total } = await selectPage<MyRequestRow>("enquiries", {
+    select: REQUEST_LIST,
+    ...visibleRequests(s),
+    order: "created_at.desc",
+    limit: PORTAL_PAGE,
+    offset: (page - 1) * PORTAL_PAGE,
+  });
   return { items: data, total: total ?? data.length, page };
 }
 
@@ -208,17 +218,13 @@ export async function listMyQuotations(rawPage?: string) {
   const s = await requirePortal();
   const page = pageNumber(rawPage);
   const today = kampalaToday();
-  const { data, total } = await db.select<RawQuote>(
-    "quotations",
-    {
-      select: QUOTE_LIST,
-      ...(await myQuotes(s)),
-      order: "issued_at.desc.nullslast,created_at.desc",
-      limit: PORTAL_PAGE,
-      offset: (page - 1) * PORTAL_PAGE,
-    },
-    { count: true },
-  );
+  const { data, total } = await selectPage<RawQuote>("quotations", {
+    select: QUOTE_LIST,
+    ...(await myQuotes(s)),
+    order: "issued_at.desc.nullslast,created_at.desc",
+    limit: PORTAL_PAGE,
+    offset: (page - 1) * PORTAL_PAGE,
+  });
   return { items: data.map((q) => toQuoteRow(q, today)), total: total ?? data.length, page };
 }
 

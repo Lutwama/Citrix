@@ -6,13 +6,13 @@ import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/portal", label: "Overview", icon: LayoutDashboard, exact: true },
-  { href: "/portal/requests", label: "My requests", icon: ListChecks, exact: false },
-  { href: "/portal/quotations", label: "My quotations", icon: FileText, exact: false },
-  { href: "/portal/account", label: "Account", icon: UserRound, exact: false },
+  { href: "/portal", label: "Overview", short: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/portal/requests", label: "My requests", short: "Requests", icon: ListChecks, exact: false },
+  { href: "/portal/quotations", label: "My quotations", short: "Quotes", icon: FileText, exact: false },
+  { href: "/portal/account", label: "Account", short: "Account", icon: UserRound, exact: false },
 ] as const;
 
-/** The dashboard tabs. On phones the row scrolls sideways instead of wrapping. */
+/** The dashboard tabs. Phones get short labels without icons so all four fit. */
 export function PortalNav() {
   const path = usePathname() ?? "/portal";
   return (
@@ -27,7 +27,7 @@ export function PortalNav() {
                 <Flex
                   align="center"
                   gap={2}
-                  px={3}
+                  px={{ base: 2.5, sm: 3 }}
                   minH="48px"
                   whiteSpace="nowrap"
                   fontSize="sm"
@@ -37,7 +37,15 @@ export function PortalNav() {
                   borderColor={active ? "brand.600" : "transparent"}
                   _hover={{ color: "brand.700" }}
                 >
-                  <Icon size={16} /> {t.label}
+                  <Box as="span" display={{ base: "none", sm: "inline-flex" }}>
+                    <Icon size={16} />
+                  </Box>
+                  <Box as="span" display={{ base: "none", sm: "inline" }}>
+                    {t.label}
+                  </Box>
+                  <Box as="span" display={{ base: "inline", sm: "none" }}>
+                    {t.short}
+                  </Box>
                 </Flex>
               </NextLink>
             );
