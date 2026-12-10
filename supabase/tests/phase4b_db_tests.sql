@@ -234,4 +234,62 @@ begin
   raise notice 'PASS G-2 the server (service_role) can use the portal tables and functions';
 end $$;
 
+-- Test-environment labels (migration 0005).
+do $$
+declare
+  r record;
+  v_cust uuid;
+  v_q uuid;
+  v_ref text;
+  v_num text;
+  had text;
+  base jsonb := jsonb_build_object(
+    'full_name', 'Test Label Customer', 'business_name', '', 'email', 'test.label@example.com',
+    'phone', '+256 700 000 009', 'country', 'Uganda', 'preferred_channel', 'email',
+    'service', 'print', 'description', 'TEST enquiry for reference label checks.', 'details', '{}'::jsonb);
+begin
+  select reference_prefix into had from app_settings where id = 1;
+  update app_settings set reference_prefix = '' where id = 1;
+
+  -- L-1: without the setting (production), numbering is unchanged.
+  select * into r from submit_enquiry(base || jsonb_build_object('submission_key', gen_random_uuid()));
+  v_cust := r.customer_id;
+  assert r.reference ~ '^CS-[0-9]{4}-[0-9]{5}$', 'live-style reference: ' || r.reference;
+  v_q := save_quotation(jsonb_build_object('customer_id', v_cust, 'currency', 'UGX', 'items', '[]'::jsonb));
+  select number into v_num from quotations where id = v_q;
+  assert v_num ~ '^QT-[0-9]{4}-[0-9]{4}$', 'live-style quotation number: ' || v_num;
+  raise notice 'PASS L-1 without a prefix setting: % and %', r.reference, v_num;
+
+  -- L-2: with the setting (test database), both carry the TEST- label,
+  -- and the reference returned to the website matches the stored one.
+  update app_settings set reference_prefix = 'TEST-' where id = 1;
+  select * into r from submit_enquiry(base || jsonb_build_object('submission_key', gen_random_uuid()));
+  select reference into v_ref from enquiries where id = r.enquiry_id;
+  assert r.reference ~ '^TEST-CS-[0-9]{4}-[0-9]{5}$' and v_ref = r.reference, 'test reference: ' || r.reference;
+  v_q := save_quotation(jsonb_build_object('customer_id', v_cust, 'currency', 'UGX', 'items', '[]'::jsonb));
+  select number into v_num from quotations where id = v_q;
+  assert v_num ~ '^TEST-QT-[0-9]{4}-[0-9]{4}$', 'test quotation number: ' || v_num;
+  raise notice 'PASS L-2 with prefix TEST-: % and %', r.reference, v_num;
+
+  -- L-3: only the two allowed values can be stored, and the public roles
+  -- cannot read the settings table.
+  begin
+    update app_settings set reference_prefix = 'LIVE-' where id = 1;
+    raise exception 'an unexpected prefix was accepted';
+  exception when check_violation then
+    null;
+  end;
+  begin
+    set local role anon;
+    perform 1 from app_settings;
+    reset role;
+    raise exception 'anon could read app_settings';
+  exception when insufficient_privilege then
+    reset role;
+  end;
+  raise notice 'PASS L-3 only '''' or TEST- allowed; app_settings closed to the public roles';
+
+  update app_settings set reference_prefix = had where id = 1;
+end $$;
+
 rollback;

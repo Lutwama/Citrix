@@ -11,9 +11,15 @@ import { Resend } from "resend";
 //                         sender can only deliver to your own Resend address.
 //   SEND_CUSTOMER_EMAILS  "true" once a domain is verified, to also email
 //                         customers (confirmations and quotations).
+//
+// Every email sent from anywhere except the live site (Vercel previews, local
+// development) has "[TEST]" in front of its subject, so test alerts that land
+// in the team inbox can never be mistaken for real enquiries.
 
 const apiKey = process.env.RESEND_API_KEY ?? "";
 const from = process.env.QUOTE_FROM_EMAIL || "Citrix Solutions <onboarding@resend.dev>";
+export const isLiveSite = process.env.VERCEL_ENV === "production";
+const subjectLabel = isLiveSite ? "" : "[TEST] ";
 const teamTo = (process.env.QUOTE_TO_EMAIL ?? "")
   .split(",")
   .map((s) => s.trim())
@@ -37,7 +43,14 @@ type Send = {
 
 async function send({ to, subject, react, replyTo, attachments }: Send) {
   const resend = new Resend(apiKey);
-  const { error } = await resend.emails.send({ from, to, subject, react, replyTo, attachments });
+  const { error } = await resend.emails.send({
+    from,
+    to,
+    subject: subjectLabel + subject,
+    react,
+    replyTo,
+    attachments,
+  });
   if (error) throw new Error(error.message);
 }
 

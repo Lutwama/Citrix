@@ -54,7 +54,10 @@ reviewed**. `/admin/enquiries?view=review` lists flagged enquiries.
 
 1. Supabase → New project in the *Citrix Solutions* organisation: name
    `citrix-test`, region West EU (Ireland), Free plan.
-2. SQL Editor: run `supabase/migrations/0001` … `0004` in order.
+2. SQL Editor: run `supabase/migrations/0001` … `0005` in order, then label
+   this as a test database:
+   `update app_settings set reference_prefix = 'TEST-' where id = 1;`
+   Enquiry references then read `TEST-CS-…` and quotations `TEST-QT-…`.
 3. Authentication → Sign In / Providers: **Allow new users to sign up: off**;
    Email provider on; Confirm email on.
    Email provider settings: **Email OTP expiration: 86400** seconds (24 hours);
@@ -72,12 +75,17 @@ reviewed**. `/admin/enquiries?view=review` lists flagged enquiries.
    `supabase/tests/phase4b_db_tests.sql`. Every line must say `PASS`; it rolls
    back everything it creates.
 
+Emails sent by any deployment other than the live site (previews, local
+development) have `[TEST]` at the start of the subject.
+
 ## Production (only after approval)
 
 Order matters: the new code reads the new columns and tables.
 
 1. Production Supabase SQL Editor: run `0004_portal_accounts.sql` (adds tables,
-   columns and functions; changes no rows).
+   columns and functions; changes no rows), then `0005_test_labels.sql` (adds
+   an empty label setting; live references stay `CS-…`). Do **not** run the
+   `reference_prefix = 'TEST-'` update on production.
 2. Production Supabase Auth: Site URL `https://citrix-eight.vercel.app`;
    Redirect URL `https://citrix-eight.vercel.app/portal/**`; Email OTP
    expiration 86400; minimum password length 10 with letters and digits.
